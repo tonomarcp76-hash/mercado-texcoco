@@ -890,8 +890,10 @@ async function eliminarProducto(id) {
   try {
     await db.collection('productos').doc(id).delete();
     alert('✅ Producto eliminado');
-    cargarListaAdmin();
-    cargarProductos();
+cargarListaAdmin();
+cargarProductos();
+
+
   } catch(error) {
     alert('❌ Error al eliminar: ' + error.message);
   }
