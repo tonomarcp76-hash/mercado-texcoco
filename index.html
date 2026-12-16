@@ -311,7 +311,7 @@ border-radius: 8px;
 <div class="contenedor">
     <div class="seccion activa" id="seccionTodos">
 <h2>📦 Todos los Productos Publicados</h2>
-<div class="grid-productos" id="gridTodos">
+<div class="grid-productos" id="gridProductos">
 <p style="grid-column: 1 / -1; text-align:center; padding:2rem; color:#666;">Cargando productos...</p>
 </div>
 </div>
@@ -383,7 +383,6 @@ Total: $0.00 MXN
 <p style="text-align:center; margin-top:1.5rem; font-size:0.9rem; color:#777;">¡Contáctame para cualquier duda o apoyo!</p>
 </div>
 </div>
-
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script>
@@ -396,14 +395,13 @@ const firebaseConfig = {
   appId: "1:57683168586:web:72c01e8284350674a3c5b3"
 };
 
-const app = firebase.initializeApp(firebaseConfig);
+firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-
 const CLAVE_ADMIN = "admin123";
 
-// === FUNCIONES DE NAVEGACIÓN ===
+// === NAVEGACIÓN ===
 function mostrarSeccion(idSeccion) {
-  document.querySelectorAll('.seccion').forEach(sec => sec.classList.remove('activa'));
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
   document.getElementById(idSeccion).classList.add('activa');
 }
 
@@ -416,7 +414,7 @@ function cerrarContacto() {
 }
 
 function cerrarModal(event, idModal) {
-  if(event.target.id === idModal) {
+  if (event.target.id === idModal) {
     document.getElementById(idModal).style.display = 'none';
   }
 }
@@ -425,86 +423,96 @@ function cerrarModal(event, idModal) {
 let archivoImagen = null;
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
-const archivo = e.target.files[0];
-const vistaPrevia = document.getElementById('vistaPrevia');
-const imagenPrevia = document.getElementById('imagenPrevia');
-const mensajeFoto = document.getElementById('mensajeFoto');
-mensajeFoto.style.display = 'none';
+  const archivo = e.target.files[0];
+  const vistaPrevia = document.getElementById('vistaPrevia');
+  const imagenPrevia = document.getElementById('imagenPrevia');
+  const mensajeFoto = document.getElementById('mensajeFoto');
+  mensajeFoto.style.display = 'none';
 
-if (!archivo) return;
-if (!archivo.type.startsWith('image/')) {
-mensajeFoto.textContent = '⚠️ El archivo no es una imagen';
-mensajeFoto.style.display = 'block';
-return;
-}
-if (archivo.size > 1.5 * 1024 * 1024) {
-mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 1.5MB';
-mensajeFoto.style.display = 'block';
-return;
-}
+  if (!archivo) return;
+  if (!archivo.type.startsWith('image/')) {
+    mensajeFoto.textContent = '⚠️ El archivo no es una imagen';
+    mensajeFoto.style.display = 'block';
+    return;
+  }
+  if (archivo.size > 1.5 * 1024 * 1024) {
+    mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 1.5MB';
+    mensajeFoto.style.display = 'block';
+    return;
+  }
 
-archivoImagen = archivo;
-const lector = new FileReader();
-lector.onload = function(event) {
-imagenPrevia.src = event.target.result;
-vistaPrevia.style.display = 'block';
-};
-lector.readAsDataURL(archivo);
+  archivoImagen = archivo;
+  const lector = new FileReader();
+  lector.onload = function(e) {
+    imagenPrevia.src = e.target.result;
+    vistaPrevia.style.display = 'block';
+  };
+  lector.readAsDataURL(archivo);
 });
 
 function quitarFoto() {
-archivoImagen = null;
-document.getElementById('fotoProducto').value = '';
-document.getElementById('vistaPrevia').style.display = 'none';
-document.getElementById('mensajeFoto').style.display = 'none';
+  archivoImagen = null;
+  document.getElementById('fotoProducto').value = '';
+  document.getElementById('vistaPrevia').style.display = 'none';
+  document.getElementById('mensajeFoto').style.display = 'none';
 }
 
 // === CARRITO ===
 let carrito = [];
 
 function actualizarContadorCarrito() {
-document.getElementById('contadorCarrito').textContent = carrito.length;
+  document.getElementById('contadorCarrito').textContent = carrito.length;
 }
 
 function agregarAlCarrito(id, nombre, precio) {
-carrito.push({ id, nombre, precio });
-actualizarContadorCarrito();
-alert(`✅ "${nombre}" agregado al carrito`);
+  carrito.push({ id, nombre, precio });
+  actualizarContadorCarrito();
+  alert(`✅ "${nombre}" agregado al carrito`);
 }
 
 function eliminarDelCarrito(indice) {
-carrito.splice(indice, 1);
-actualizarContadorCarrito();
-mostrarCarrito();
+  carrito.splice(indice, 1);
+  actualizarContadorCarrito();
+  mostrarCarrito();
 }
 
 function vaciarCarrito() {
-if(confirm('¿Vaciar todo el carrito?')) {
-carrito = [];
-actualizarContadorCarrito();
-mostrarCarrito();
-}
+  if(confirm('¿Vaciar todo el carrito?')) {
+    carrito = [];
+    actualizarContadorCarrito();
+    mostrarCarrito();
+  }
 }
 
 function mostrarCarrito() {
-const contenido = document.getElementById('contenidoCarrito');
-const totalDiv = document.getElementById('totalCarrito');
-const btnVaciar = document.getElementById('btnVaciarCarrito');
-if(carrito.length === 0) {
-contenido.innerHTML = '<p style="text-align:center; color:#999; padding:2rem;">Tu carrito está vacío</p>';
-totalDiv.style.display = 'none';
-btnVaciar.style.display = 'none';
-return;
-}
-let html = '';
-let total = 0;
-carrito.forEach((item, indice) => {
-total += item.precio;
-html += `<div class="item-carrito"><div><strong>${item.nombre}</strong><br>$${item.precio.toLocaleString()} MXN</div><button class="btn btn-rojo" onclick="eliminarDelCarrito(${indice})">❌ Quitar</button></div>`;
-});
-contenedor.innerHTML = html;
-btnVaciar.style.display = 'block';
-}
+  const contenido = document.getElementById('contenidoCarrito');
+  const totalDiv = document.getElementById('totalCarrito');
+  const btnVaciar = document.getElementById('btnVaciarCarrito');
+  
+  if(carrito.length === 0) {
+    contenido.innerHTML = '<p style="text-align:center; color:#999; padding:2rem;">Tu carrito está vacío</p>';
+    totalDiv.style.display = 'none';
+    btnVaciar.style.display = 'none';
+    return;
+  }
+  
+  let total = 0;
+  let html = '';
+  carrito.forEach((item, indice) => {
+    total += item.precio;
+    html += `<div class="item-carrito">
+      <div>
+        <strong>${item.nombre}</strong><br>
+        $${item.precio.toLocaleString()} MXN
+      </div>
+      <button class="btn btn-rojo" onclick="eliminarDelCarrito(${indice})">❌ Quitar</button>
+    </div>`;
+  });
+  
+  contenido.innerHTML = html;
+  totalDiv.innerHTML = `Total: $${total.toLocaleString()} MXN`;
+  totalDiv.style.display = 'block';
+  btnVaciar.style.display = 'block';
 }
 
 function abrirCarrito() {
@@ -515,15 +523,6 @@ function abrirCarrito() {
 function cerrarCarrito() {
   document.getElementById('modalCarrito').style.display = 'none';
 }
-
-function vaciarCarrito() {
-  if(confirm('¿Vaciar tu carrito?')) {
-    carrito = [];
-    actualizarContadorCarrito();
-    mostrarCarrito();
-  }
-}
-
 // === BUSCADOR ===
 document.getElementById('buscar').addEventListener('input', function() {
   const texto = this.value.toLowerCase().trim();
@@ -533,26 +532,26 @@ document.getElementById('buscar').addEventListener('input', function() {
   tarjetas.forEach(tarjeta => {
     const coincide = texto === '' || tarjeta.textContent.toLowerCase().includes(texto);
     tarjeta.style.display = coincide ? 'block' : 'none';
-    if(coincide) hayCoincidencias = true;
-  });
-
-  let mensajeViejo = document.getElementById('sin-resultados');
-  if(texto !== '' && !hayCoincidencias) {
-    if(!mensajeViejo) {
-      document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
-        '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
-    }
-  } else {
-    if(mensajeViejo) mensajeViejo.remove();
-  }
+    if(coincide)
+hayCoincidencias = true;
 });
 
-// === PUBLICAR ===
+let mensajeViejo = document.getElementById('sin-resultados');
+if(texto !== '' && !hayCoincidencias) {
+  if(!mensajeViejo) {
+    document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
+      '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
+  }
+} else {
+  if(mensajeViejo) mensajeViejo.remove();
+}
+});
+
+// === PUBLICAR PRODUCTO ===
 async function publicar() {
   const nombre = document.getElementById('nombreProducto').value.trim();
   const vendedor = document.getElementById('vendedorProducto').value.trim();
   const precio = parseFloat(document.getElementById('precioProducto').value);
-  const categoria = document.getElementById('categoriaProducto').value;
   const descripcion = document.getElementById('descripcionProducto').value.trim();
   const foto = archivoImagen;
 
@@ -578,16 +577,17 @@ async function publicar() {
       nombre,
       vendedor,
       precio,
-      categoria,
       descripcion,
       urlFoto,
       fecha: firebase.firestore.FieldValue.serverTimestamp()
     });
 
     alert('✅ ¡Publicado con éxito!');
-    document.querySelector('.formulario').reset();
-    vistaPrevia.style.display = 'none';
-    archivoImagen = null;
+    document.getElementById('nombreProducto').value = '';
+    document.getElementById('vendedorProducto').value = '';
+    document.getElementById('precioProducto').value = '';
+    document.getElementById('descripcionProducto').value = '';
+    quitarFoto();
     mostrarSeccion('seccionTodos');
     cargarProductos();
   } catch(error) {
@@ -599,13 +599,13 @@ async function publicar() {
 // === CARGAR PRODUCTOS ===
 async function cargarProductos() {
   const grid = document.getElementById('gridProductos');
-  grid.innerHTML = '<p class="mensaje-centrado">Cargando productos...</p>';
+  grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:2rem; color:#666;">Cargando productos...</p>';
 
   try {
     const snapshot = await db.collection('productos').orderBy('fecha', 'desc').get();
-    
+
     if(snapshot.empty) {
-      grid.innerHTML = '<p class="mensaje-centrado">📭 Todavía no hay productos publicados. ¡Sé el primero en publicar!</p>';
+      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:3rem; color:#888;">📭 Todavía no hay productos publicados. ¡Sé el primero en publicar!</p>';
       return;
     }
 
@@ -613,15 +613,15 @@ async function cargarProductos() {
     snapshot.forEach(doc => {
       const p = doc.data();
       const id = doc.id;
-      
+
       grid.innerHTML += `
       <div class="tarjeta producto-firebase">
-        <div class="tarjeta-imagen" style="${p.urlFoto ? `background-image:url('${p.urlFoto}')` : ''}">
+        <div class="imagen" style="${p.urlFoto ? `background-image:url('${p.urlFoto}')` : ''}">
           ${!p.urlFoto ? '📦' : ''}
         </div>
-        <div class="tarjeta-contenido">
+        <div class="info">
           <h3>${p.nombre}</h3>
-          <p style="color:#666; font-size:0.9rem;">👤 ${p.vendedor}</p>
+          <p class="vendedor">👤 ${p.vendedor}</p>
           <p class="precio">$${p.precio.toLocaleString()} MXN</p>
           <p class="descripcion">${p.descripcion || 'Sin descripción'}</p>
           <button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>
@@ -630,7 +630,7 @@ async function cargarProductos() {
     });
   } catch(error) {
     console.error(error);
-    grid.innerHTML = `<p class="mensaje-centrado" style="color:red;">❌ Error: ${error.message}</p>`;
+    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:red;">❌ Error: ${error.message}</p>`;
   }
 }
 
@@ -638,8 +638,7 @@ async function cargarProductos() {
 function entrarAdmin() {
   const clave = document.getElementById('claveAdmin').value;
   if(clave === CLAVE_ADMIN) {
-    document.getElementById('formularioAdmin').style.display = 'none';
-    document.getElementById('contenidoAdmin').style.display = 'block';
+    document.getElementById('panelAdmin').style.display = 'block';
     cargarListaAdmin();
   } else {
     alert('❌ Contraseña incorrecta');
@@ -648,12 +647,12 @@ function entrarAdmin() {
 
 async function cargarListaAdmin() {
   const lista = document.getElementById('listaAdmin');
-  lista.innerHTML = '<p class="mensaje-centrado">Cargando...</p>';
+  lista.innerHTML = '<p style="text-align:center;">Cargando...</p>';
 
   try {
     const snapshot = await db.collection('productos').orderBy('fecha', 'desc').get();
     if(snapshot.empty) {
-      lista.innerHTML = '<p class="mensaje-centrado">No hay productos</p>';
+      lista.innerHTML = '<p style="text-align:center; color:#888;">No hay productos publicados aún</p>';
       return;
     }
     lista.innerHTML = '';
@@ -665,11 +664,11 @@ async function cargarListaAdmin() {
           <strong>${p.nombre}</strong><br>
           <small>👤 ${p.vendedor} — $${p.precio.toLocaleString()} MXN</small>
         </div>
-        <button class="btn btn-rojo" onclick="eliminarProducto('${doc.id}')">🗑️ Eliminar</button>
+        <button class="btn btn-borrar" onclick="eliminarProducto('${doc.id}')">🗑️ Eliminar</button>
       </div>`;
     });
   } catch(error) {
-    lista.innerHTML = '<p class="mensaje-centrado" style="color:red;">❌ Error al cargar</p>';
+    lista.innerHTML = '<p style="text-align:center; color:red;">❌ Error al cargar</p>';
   }
 }
 
@@ -677,7 +676,7 @@ async function eliminarProducto(id) {
   if(!confirm('⚠️ ¿Eliminar este producto? No se puede deshacer.')) return;
   try {
     await db.collection('productos').doc(id).delete();
-    alert('✅ Eliminado');
+    alert('✅ Producto eliminado');
     cargarListaAdmin();
     cargarProductos();
   } catch(error) {
