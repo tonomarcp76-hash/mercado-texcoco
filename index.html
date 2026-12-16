@@ -401,11 +401,27 @@ const db = firebase.firestore();
 
 const CLAVE_ADMIN = "admin123";
 
+// === FUNCIONES DE NAVEGACIÓN ===
 function mostrarSeccion(idSeccion) {
-document.querySelectorAll('.seccion').forEach(sec => sec.classList.remove('activa'));
-document.getElementById(idSeccion).classList.add('activa');
+  document.querySelectorAll('.seccion').forEach(sec => sec.classList.remove('activa'));
+  document.getElementById(idSeccion).classList.add('activa');
 }
 
+function abrirContacto() {
+  document.getElementById('modalContacto').style.display = 'flex';
+}
+
+function cerrarContacto() {
+  document.getElementById('modalContacto').style.display = 'none';
+}
+
+function cerrarModal(event, idModal) {
+  if(event.target.id === idModal) {
+    document.getElementById(idModal).style.display = 'none';
+  }
+}
+
+// === SUBIDA DE IMÁGENES ===
 let archivoImagen = null;
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
@@ -443,6 +459,7 @@ document.getElementById('vistaPrevia').style.display = 'none';
 document.getElementById('mensajeFoto').style.display = 'none';
 }
 
+// === CARRITO ===
 let carrito = [];
 
 function actualizarContadorCarrito() {
@@ -493,13 +510,12 @@ btnVaciar.style.display = 'block';
 
 function abrirCarrito() { mostrarCarrito(); document.getElementById('modalCarrito').style.display = 'flex'; }
 function cerrarCarrito() { document.getElementById('modalCarrito').style.display = 'none'; }
-function abrirContacto() { document.getElementById('modalContacto').style.display = 'flex'; }
-function cerrarContacto() { document.getElementById('modalContacto').style.display = 'none'; }
-function cerrarModal(event, idModal) { if(event.target.id === idModal) document.getElementById(idModal).style.display = 'none'; }
 
+// === BUSCADOR ===
 document.getElementById('buscar').addEventListener('input', function() {
 const texto = this.value.toLowerCase().trim();
 const tarjetas = document.querySelectorAll('.producto-firebase');
+let
 let hayCoincidencias = false;
 tarjetas.forEach(tarjeta => {
 const coincide = texto === '' || tarjeta.textContent.toLowerCase().includes(texto);
@@ -516,7 +532,7 @@ if(mensajeViejo) mensajeViejo.remove();
 }
 });
 
-async function publicar
+// === PUBLICAR PRODUCTO ===
 async function publicar() {
   const nombre = document.getElementById('nombreProducto').value.trim();
   const vendedor = document.getElementById('vendedorProducto').value.trim();
@@ -582,6 +598,7 @@ async function publicar() {
   }
 }
 
+// === CARGAR PRODUCTOS ===
 async function cargarProductos(){
   const grid = document.getElementById('gridTodos');
   grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:2rem; color:#666;">Cargando productos...</p>';
@@ -633,6 +650,7 @@ async function cargarProductos(){
   }
 }
 
+// === ADMINISTRADOR ===
 async function entrarAdmin(){
   const clave = document.getElementById('claveAdmin').value;
   if(clave === CLAVE_ADMIN){
@@ -690,10 +708,12 @@ async function borrar(id){
   }
 }
 
+// === INICIO ===
 document.addEventListener('DOMContentLoaded', function(){
   cargarProductos();
 });
 </script>
 </body>
 </html>
+
 
