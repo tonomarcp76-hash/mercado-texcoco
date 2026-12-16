@@ -383,10 +383,12 @@ Total: $0.00 MXN
 <p style="text-align:center; margin-top:1.5rem; font-size:0.9rem; color:#777;">¡Contáctame para cualquier duda o apoyo!</p>
 </div>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyA8jXAYAPMtzeuzkmLaBekedUJY3ZPOjs",
   authDomain: "mercado-texcoco.firebaseapp.com",
@@ -439,7 +441,7 @@ document.getElementById('fotoProducto').addEventListener('change', function(e) {
     return;
   }
   if (archivo.size > 5 * 1024 * 1024) {
-    mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 1.5MB';
+    mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 5MB';
     mensajeFoto.style.display = 'block';
     return;
   }
@@ -526,6 +528,7 @@ function abrirCarrito() {
 function cerrarCarrito() {
   document.getElementById('modalCarrito').style.display = 'none';
 }
+
 // === BUSCADOR ===
 document.getElementById('buscar').addEventListener('input', function() {
   const texto = this.value.toLowerCase().trim();
@@ -535,19 +538,19 @@ document.getElementById('buscar').addEventListener('input', function() {
   tarjetas.forEach(tarjeta => {
     const coincide = texto === '' || tarjeta.textContent.toLowerCase().includes(texto);
     tarjeta.style.display = coincide ? 'block' : 'none';
-    if(coincide)
-hayCoincidencias = true;
-});
+    if(coincide) hayCoincidencias = true;
+  });
 
-let mensajeViejo = document.getElementById('sin-resultados');
-if(texto !== '' && !hayCoincidencias) {
-  if(!mensajeViejo) {
-    document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
-      '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
+  let mensajeViejo = document.getElementById('sin-resultados');
+  if(texto !== '' &&
+'' && !hayCoincidencias) {
+    if(!mensajeViejo) {
+      document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
+        '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
+    }
+  } else {
+    if(mensajeViejo) mensajeViejo.remove();
   }
-} else {
-  if(mensajeViejo) mensajeViejo.remove();
-}
 });
 
 // === PUBLICAR PRODUCTO ===
@@ -690,3 +693,4 @@ document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
+
