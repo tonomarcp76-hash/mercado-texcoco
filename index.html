@@ -385,7 +385,8 @@ Total: $0.00 MXN
 </div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
 const firebaseConfig = {
   apiKey: "AIzaSyA8jXAYAPMtzeuzkmLaBekedUJY3ZPOjs",
   authDomain: "mercado-texcoco.firebaseapp.com",
@@ -397,7 +398,9 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const storage = firebase.storage();
 const CLAVE_ADMIN = "admin123";
+
 
 // === NAVEGACIÓN ===
 function mostrarSeccion(idSeccion) {
@@ -561,15 +564,12 @@ async function publicar() {
   }
 
   let urlFoto = '';
+  
   if(foto) {
-    const lector = new FileReader();
-    await new Promise(resolve => {
-      lector.onload = e => {
-        urlFoto = e.target.result;
-        resolve();
-      };
-      lector.readAsDataURL(foto);
-    });
+    const nombreArchivo = Date.now() + '_' + foto.name;
+    const rutaRef = storage.ref('productos/' + nombreArchivo);
+    const snapshot = await rutaRef.put(foto);
+    urlFoto = await snapshot.ref.getDownloadURL();
   }
 
   try {
@@ -595,6 +595,7 @@ async function publicar() {
     alert('❌ Error al publicar: ' + error.message);
   }
 }
+
 
 // === CARGAR PRODUCTOS ===
 async function cargarProductos() {
