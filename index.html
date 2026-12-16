@@ -502,218 +502,191 @@ carrito.forEach((item, indice) => {
 total += item.precio;
 html += `<div class="item-carrito"><div><strong>${item.nombre}</strong><br>$${item.precio.toLocaleString()} MXN</div><button class="btn btn-rojo" onclick="eliminarDelCarrito(${indice})">❌ Quitar</button></div>`;
 });
-contenido.innerHTML = html;
-totalDiv.style.display = 'block';
-totalDiv.innerHTML = `Total: $${total.toLocaleString()} MXN`;
+contenedor.innerHTML = html;
 btnVaciar.style.display = 'block';
 }
+}
 
-function abrirCarrito() { mostrarCarrito(); document.getElementById('modalCarrito').style.display = 'flex'; }
-function cerrarCarrito() { document.getElementById('modalCarrito').style.display = 'none'; }
+function abrirCarrito() {
+  mostrarCarrito();
+  document.getElementById('modalCarrito').style.display = 'flex';
+}
+
+function cerrarCarrito() {
+  document.getElementById('modalCarrito').style.display = 'none';
+}
+
+function vaciarCarrito() {
+  if(confirm('¿Vaciar tu carrito?')) {
+    carrito = [];
+    actualizarContadorCarrito();
+    mostrarCarrito();
+  }
+}
 
 // === BUSCADOR ===
 document.getElementById('buscar').addEventListener('input', function() {
-const texto = this.value.toLowerCase().trim();
-const tarjetas = document.querySelectorAll('.producto-firebase');
-let
-let hayCoincidencias = false;
-tarjetas.forEach(tarjeta => {
-const coincide = texto === '' || tarjeta.textContent.toLowerCase().includes(texto);
-tarjeta.style.display = coincide ? 'block' : 'none';
-if(coincide) hayCoincidencias = true;
-});
-let mensajeViejo = document.getElementById('sin-resultados');
-if(texto !== '' && !hayCoincidencias) {
-if(!mensajeViejo) {
-document.getElementById('gridTodos').insertAdjacentHTML('beforeend', '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#999;">🔍 No se encontraron productos</p>');
-}
-} else {
-if(mensajeViejo) mensajeViejo.remove();
-}
+  const texto = this.value.toLowerCase().trim();
+  const tarjetas = document.querySelectorAll('.producto-firebase');
+  let hayCoincidencias = false;
+
+  tarjetas.forEach(tarjeta => {
+    const coincide = texto === '' || tarjeta.textContent.toLowerCase().includes(texto);
+    tarjeta.style.display = coincide ? 'block' : 'none';
+    if(coincide) hayCoincidencias = true;
+  });
+
+  let mensajeViejo = document.getElementById('sin-resultados');
+  if(texto !== '' && !hayCoincidencias) {
+    if(!mensajeViejo) {
+      document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
+        '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
+    }
+  } else {
+    if(mensajeViejo) mensajeViejo.remove();
+  }
 });
 
-// === PUBLICAR PRODUCTO ===
+// === PUBLICAR ===
 async function publicar() {
   const nombre = document.getElementById('nombreProducto').value.trim();
   const vendedor = document.getElementById('vendedorProducto').value.trim();
-  const precio = parseInt(document.getElementById('precioProducto').value);
+  const precio = parseFloat(document.getElementById('precioProducto').value);
+  const categoria = document.getElementById('categoriaProducto').value;
   const descripcion = document.getElementById('descripcionProducto').value.trim();
-  const archivoFoto = archivoImagen;
+  const foto = archivoImagen;
 
-  if(!nombre || !vendedor || !precio){
-    alert('⚠️ Completa el nombre, vendedor y precio');
+  if(!nombre || !vendedor || !precio) {
+    alert('⚠️ Completa nombre, vendedor y precio');
     return;
   }
 
-  alert('⏳ Por favor espera...');
-
   let urlFoto = '';
-
-  if(archivoFoto){
-    try {
-      if (archivoFoto.size > 1.5 * 1024 * 1024) {
-        alert('⚠️ La imagen es muy pesada. Usa una de menos de 1.5MB.');
-        return;
-      }
-
-      const lector = new FileReader();
-      await new Promise((resolve, reject) => {
-        lector.onload = function(e) {
-          urlFoto = e.target.result;
-          resolve();
-        };
-        lector.onerror = reject;
-        lector.readAsDataURL(archivoFoto);
-      });
-
-    } catch(error){
-      console.error('Error al leer la imagen:', error);
-      alert('⚠️ No se pudo leer la imagen. Se publicará sin imagen.');
-    }
+  if(foto) {
+    const lector = new FileReader();
+    await new Promise(resolve => {
+      lector.onload = e => {
+        urlFoto = e.target.result;
+        resolve();
+      };
+      lector.readAsDataURL(foto);
+    });
   }
 
   try {
-    await db.collection('mercado_texcoco').add({
+    await db.collection('productos').add({
       nombre,
       vendedor,
       precio,
+      categoria,
       descripcion,
       urlFoto,
       fecha: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    alert('✅ ¡Producto publicado con éxito!');
-
-    document.getElementById('nombreProducto').value = '';
-    document.getElementById('vendedorProducto').value = '';
-    document.getElementById('precioProducto').value = '';
-    document.getElementById('descripcionProducto').value = '';
-    quitarFoto();
-
+    alert('✅ ¡Publicado con éxito!');
+    document.querySelector('.formulario').reset();
+    vistaPrevia.style.display = 'none';
+    archivoImagen = null;
     mostrarSeccion('seccionTodos');
     cargarProductos();
-  } catch(error){
-    console.error('Error al publicar:', error);
-    alert('❌ Error: ' + error.message);
+  } catch(error) {
+    console.error(error);
+    alert('❌ Error al publicar: ' + error.message);
   }
 }
 
 // === CARGAR PRODUCTOS ===
-async function cargarProductos(){
-  const grid = document.getElementById('gridTodos');
-  grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:2rem; color:#666;">Cargando productos...</p>';
+async function cargarProductos() {
+  const grid = document.getElementById('gridProductos');
+  grid.innerHTML = '<p class="mensaje-centrado">Cargando productos...</p>';
 
   try {
-    const snapshot = await db.collection('mercado_texcoco').orderBy('fecha', 'desc').get();
-
-    if(snapshot.empty){
-      grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:2rem; color:#666;">Todavía no hay productos publicados. ¡Sé el primero en publicar!</p>';
+    const snapshot = await db.collection('productos').orderBy('fecha', 'desc').get();
+    
+    if(snapshot.empty) {
+      grid.innerHTML = '<p class="mensaje-centrado">📭 Todavía no hay productos publicados. ¡Sé el primero en publicar!</p>';
       return;
     }
 
     grid.innerHTML = '';
     snapshot.forEach(doc => {
-      const prod = doc.data();
-      prod.id = doc.id;
-
-      if(prod.urlFoto){
-        grid.innerHTML += `
-<div class="tarjeta producto-firebase">
-  <div class="imagen" style="background-image: url('${prod.urlFoto}');"></div>
-  <div class="info">
-    <h3>${prod.nombre}</h3>
-    <p class="vendedor">👤 ${prod.vendedor}</p>
-    <p class="precio">$${prod.precio.toLocaleString()} MXN</p>
-    <p class="descripcion">${prod.descripcion || 'Sin descripción'}</p>
-    <button class="btn" onclick='agregarAlCarrito("${prod.id}", "${prod.nombre.replace(/'/g, "\\'")}", ${prod.precio})'>🛒 Agregar al Carrito</button>
-  </div>
-</div>
-`;
-      } else {
-        grid.innerHTML += `
-<div class="tarjeta producto-firebase">
-  <div class="imagen">📦</div>
-  <div class="info">
-    <h3>${prod.nombre}</h3>
-    <p class="vendedor">👤 ${prod.vendedor}</p>
-    <p class="precio">$${prod.precio.toLocaleString()} MXN</p>
-    <p class="descripcion">${prod.descripcion || 'Sin descripción'}</p>
-    <button class="btn" onclick='agregarAlCarrito("${prod.id}", "${prod.nombre.replace(/'/g, "\\'")}", ${prod.precio})'>🛒 Agregar al Carrito</button>
-  </div>
-</div>
-`;
-      }
+      const p = doc.data();
+      const id = doc.id;
+      
+      grid.innerHTML += `
+      <div class="tarjeta producto-firebase">
+        <div class="tarjeta-imagen" style="${p.urlFoto ? `background-image:url('${p.urlFoto}')` : ''}">
+          ${!p.urlFoto ? '📦' : ''}
+        </div>
+        <div class="tarjeta-contenido">
+          <h3>${p.nombre}</h3>
+          <p style="color:#666; font-size:0.9rem;">👤 ${p.vendedor}</p>
+          <p class="precio">$${p.precio.toLocaleString()} MXN</p>
+          <p class="descripcion">${p.descripcion || 'Sin descripción'}</p>
+          <button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>
+        </div>
+      </div>`;
     });
-  } catch(error){
-    console.error('Error al cargar:', error);
-    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:red;">❌ Error: ${error.message}</p>`;
+  } catch(error) {
+    console.error(error);
+    grid.innerHTML = `<p class="mensaje-centrado" style="color:red;">❌ Error: ${error.message}</p>`;
   }
 }
 
 // === ADMINISTRADOR ===
-async function entrarAdmin(){
+function entrarAdmin() {
   const clave = document.getElementById('claveAdmin').value;
-  if(clave === CLAVE_ADMIN){
-    document.getElementById('panelAdmin').style.display = 'block';
-    await cargarListaAdmin();
-  }else{
+  if(clave === CLAVE_ADMIN) {
+    document.getElementById('formularioAdmin').style.display = 'none';
+    document.getElementById('contenidoAdmin').style.display = 'block';
+    cargarListaAdmin();
+  } else {
     alert('❌ Contraseña incorrecta');
   }
 }
 
-async function cargarListaAdmin(){
+async function cargarListaAdmin() {
   const lista = document.getElementById('listaAdmin');
-  lista.innerHTML = '<p style="text-align:center;">Cargando...</p>';
+  lista.innerHTML = '<p class="mensaje-centrado">Cargando...</p>';
 
   try {
-    const snapshot = await db.collection('mercado_texcoco').orderBy('fecha', 'desc').get();
-    lista.innerHTML = '';
-
-    if(snapshot.empty){
-      lista.innerHTML = '<p style="text-align:center; color:#666;">No hay productos todavía</p>';
+    const snapshot = await db.collection('productos').orderBy('fecha', 'desc').get();
+    if(snapshot.empty) {
+      lista.innerHTML = '<p class="mensaje-centrado">No hay productos</p>';
       return;
     }
-
+    lista.innerHTML = '';
     snapshot.forEach(doc => {
-      const prod = doc.data();
+      const p = doc.data();
       lista.innerHTML += `
-<div class="item-admin">
-  <div>
-    <strong>${prod.nombre}</strong><br>
-    <small>👤 ${prod.vendedor} — $${prod.precio.toLocaleString()} MXN</small>
-  </div>
-  <button class="btn-borrar" onclick="borrar('${doc.id}')">❌ Borrar</button>
-</div>
-`;
+      <div class="item-admin">
+        <div>
+          <strong>${p.nombre}</strong><br>
+          <small>👤 ${p.vendedor} — $${p.precio.toLocaleString()} MXN</small>
+        </div>
+        <button class="btn btn-rojo" onclick="eliminarProducto('${doc.id}')">🗑️ Eliminar</button>
+      </div>`;
     });
-  } catch(error){
-    console.error('Error admin:', error);
-    lista.innerHTML = '<p style="text-align:center; color:red;">❌ Error al cargar</p>';
+  } catch(error) {
+    lista.innerHTML = '<p class="mensaje-centrado" style="color:red;">❌ Error al cargar</p>';
   }
 }
 
-async function borrar(id){
-  if(!confirm('⚠️ ¿Seguro que quieres borrar este producto? No se puede deshacer.')){
-    return;
-  }
-
+async function eliminarProducto(id) {
+  if(!confirm('⚠️ ¿Eliminar este producto? No se puede deshacer.')) return;
   try {
-    await db.collection('mercado_texcoco').doc(id).delete();
-    alert('✅ Producto eliminado');
-    await cargarListaAdmin();
-    await cargarProductos();
-  } catch(error){
-    console.error('Error al borrar:', error);
-    alert('❌ No se pudo borrar: ' + error.message);
+    await db.collection('productos').doc(id).delete();
+    alert('✅ Eliminado');
+    cargarListaAdmin();
+    cargarProductos();
+  } catch(error) {
+    alert('❌ Error al eliminar: ' + error.message);
   }
 }
 
 // === INICIO ===
-document.addEventListener('DOMContentLoaded', function(){
-  cargarProductos();
-});
+document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
-
-
