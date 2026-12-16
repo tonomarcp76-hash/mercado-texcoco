@@ -387,14 +387,13 @@ Total: $0.00 MXN
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script>
-// Aquí pondremos tu configuración de Firebase cuando la tengas
 const firebaseConfig = {
-apiKey: "PON_TU_API_KEY_AQUI",
-authDomain: "PON_TU_authDomain_AQUI",
-projectId: "PON_TU_projectId_AQUI",
-storageBucket: "PON_TU_storageBucket_AQUI",
-messagingSenderId: "PON_TU_messagingSenderId_AQUI",
-appId: "PON_TU_appId_AQUI"
+  apiKey: "AIzaSyA8jXAYAPMtzeuzkmLaBekedUJY3ZPOjs",
+  authDomain: "mercado-texcoco.firebaseapp.com",
+  projectId: "mercado-texcoco",
+  storageBucket: "mercado-texcoco.appspot.com",
+  messagingSenderId: "57683168586",
+  appId: "1:57683168586:web:72c01e8284350674a3c5b3"
 };
 
 const app = firebase.initializeApp(firebaseConfig);
@@ -517,8 +516,9 @@ if(mensajeViejo) mensajeViejo.remove();
 }
 });
 
-async function publicar
 async function publicar() {
+  const nombre = document.getElementById('nombreProducto').value.trim();
+  const vendedor = document.getElementById('vended
   const nombre = document.getElementById('nombreProducto').value.trim();
   const vendedor = document.getElementById('vendedorProducto').value.trim();
   const precio = parseInt(document.getElementById('precioProducto').value);
@@ -697,3 +697,4 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 </body>
 </html>
+
