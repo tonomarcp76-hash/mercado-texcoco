@@ -435,7 +435,7 @@ document.getElementById('fotoProducto').addEventListener('change', function(e) {
     mensajeFoto.style.display = 'block';
     return;
   }
-  if (archivo.size > 1.5 * 1024 * 1024) {
+  if (archivo.size > 5 * 1024 * 1024) {
     mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 1.5MB';
     mensajeFoto.style.display = 'block';
     return;
