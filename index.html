@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mercado Texcoco</title>
+
+<!-- EmailJS para enviar confirmaciones de pago -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  (function(){
+    emailjs.init("z4HI1J-PVR-e8rTj9");
+  })();
+</script>
+
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
 body { background: #f8f9fa; color: #333; line-height: 1.6; }
@@ -378,6 +387,30 @@ margin: 1rem 0;
 <div id="listaAdmin">
 <p style="text-align:center;">Cargando...</p>
 </div>
+
+<!-- 📧 ENVIAR CONFIRMACIÓN DE PAGO -->
+<hr style="margin:2rem 0 1rem;">
+<h3 style="text-align:center; color:#27ae60;">📧 Enviar confirmación de pago</h3>
+<p style="text-align:center; font-size:0.9rem; color:#666; margin-bottom:1rem;">Escribe los datos del cliente y envía el correo de confirmación</p>
+
+<div style="background:#f9f9f9; padding:1.2rem; border-radius:10px;">
+  <label>Nombre del cliente:</label>
+  <input type="text" id="nombreCorreoCliente" placeholder="Nombre del cliente">
+  
+  <label>Correo del cliente:</label>
+  <input type="email" id="correoCliente" placeholder="correo@ejemplo.com">
+  
+  <label>Producto:</label>
+  <input type="text" id="productoConfirmar" placeholder="Nombre del producto">
+  
+  <label>Monto ($ MXN):</label>
+  <input type="number" id="montoConfirmar" placeholder="Solo números">
+  
+  <button class="btn btn-verde" style="margin-top:1rem;" onclick="enviarConfirmacionPago()">📧 Enviar Correo de Confirmación</button>
+  <p id="mensajeCorreo" style="margin-top:0.8rem; display:none;"></p>
+</div>
+<!-- FIN DE SECCIÓN DE CORREO -->
+
 </div>
 </div>
 </div>
@@ -491,6 +524,8 @@ function cerrarModal(event, idModal) {
 let archivoImagen = null;
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
+  const archivo = e.target.files
+[...continuación]
   const archivo = e.target.files[0];
   const vistaPrevia = document.getElementById('vistaPrevia');
   const imagenPrevia = document.getElementById('imagenPrevia');
@@ -534,8 +569,7 @@ function actualizarContadorCarrito() {
 
 function agregarAlCarrito(id, nombre, precio) {
   carrito.push({ id, nombre, precio });
-  actualizar
-ContadorCarrito();
+  actualizarContadorCarrito();
   alert(`✅ "${nombre}" agregado al carrito`);
 }
 
@@ -642,6 +676,68 @@ function procesarPago() {
     cerrarCarrito();
     alert('✅ ¡Gracias por tu pedido! Te estamos redirigiendo a WhatsApp.');
   }, 500);
+}
+
+// === 📧 ENVIAR CONFIRMACIÓN DE PAGO ===
+async function enviarConfirmacionPago() {
+  const nombre = document.getElementById('nombreCorreoCliente').value.trim();
+  const correo = document.getElementById('correoCliente').value.trim();
+  const producto = document.getElementById('productoConfirmar').value.trim();
+  const monto = document.getElementById('montoConfirmar').value;
+  const mensajeDiv = document.getElementById('mensajeCorreo');
+  
+  mensajeDiv.style.display = 'none';
+  
+  if(!nombre || !correo || !producto || !monto) {
+    mensajeDiv.textContent = '⚠️ Completa todos los campos';
+    mensajeDiv.style.color = '#e74c3c';
+    mensajeDiv.style.display = 'block';
+    return;
+  }
+  
+  if(!correo.includes('@') || !correo.includes('.')) {
+    mensajeDiv.textContent = '⚠️ Escribe un correo válido';
+    mensajeDiv.style.color = '#e74c3c';
+    mensajeDiv.style.display = 'block';
+    return;
+  }
+  
+  const fechaActual = new Date().toLocaleDateString('es-MX', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+  
+  const datos = {
+    cliente: nombre,
+    producto: producto,
+    monto: monto,
+    fecha: fechaActual
+  };
+  
+  try {
+    const respuesta = await emailjs.send("service_33yvnk", "template_y7c2quq", datos);
+    
+    mensajeDiv.textContent = '✅ ¡Correo enviado con éxito!';
+    mensajeDiv.style.color = '#27ae60';
+    mensajeDiv.style.display = 'block';
+    
+    // Limpiar campos
+    document.getElementById('nombreCorreoCliente').value = '';
+    document.getElementById('correoCliente').value = '';
+    document.getElementById('productoConfirmar').value = '';
+    document.getElementById('montoConfirmar').value = '';
+    
+    setTimeout(() => {
+      mensajeDiv.style.display = 'none';
+    }, 5000);
+    
+  } catch(error) {
+    console.error('Error al enviar correo:', error);
+    mensajeDiv.textContent = '❌ No se pudo enviar. Revisa tu configuración de EmailJS';
+    mensajeDiv.style.color = '#e74c3c';
+    mensajeDiv.style.display = 'block';
+  }
 }
 
 // === BUSCADOR ===
@@ -806,4 +902,5 @@ document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
+
 
