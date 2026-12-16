@@ -286,6 +286,34 @@ max-width: 100%;
 max-height: 250px;
 border-radius: 8px;
 }
+
+.metodo-pago {
+display: flex;
+flex-direction: column;
+gap: 0.8rem;
+margin: 1rem 0;
+}
+
+.metodo-pago label {
+cursor: pointer;
+padding: 0.7rem;
+border: 1px solid #ddd;
+border-radius: 8px;
+margin: 0;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+
+.metodo-pago label:hover { border-color: #d35400; }
+
+.datos-banco {
+background: #fff8f0;
+padding: 1rem;
+border-radius: 8px;
+border-left: 4px solid #d35400;
+margin: 1rem 0;
+}
 </style>
 </head>
 <body>
@@ -369,6 +397,42 @@ border-radius: 8px;
 Total: $0.00 MXN
 </div>
 <button class="btn" style="margin-top:1rem; display:none;" id="btnVaciarCarrito" onclick="vaciarCarrito()">🗑️ Vaciar Carrito</button>
+
+<!-- === SECCIÓN DE PAGO === -->
+<div id="seccionPago" style="display:none; margin-top:1.5rem; padding-top:1rem; border-top:1px solid #eee;">
+  <h3 style="color:#d35400; margin-bottom:1rem;">💳 Método de Pago</h3>
+  
+  <div class="metodo-pago">
+    <label>
+      <input type="radio" name="metodoPago" value="transferencia" checked onchange="mostrarDatosPago()">
+      🏦 Transferencia Bancaria
+    </label>
+    <label>
+      <input type="radio" name="metodoPago" value="tarjeta" onchange="mostrarDatosPago()">
+      💳 Tarjeta de Crédito / Débito
+    </label>
+    <label>
+      <input type="radio" name="metodoPago" value="whatsapp" onchange="mostrarDatosPago()">
+      📱 Pedir por WhatsApp
+    </label>
+  </div>
+
+  <!-- Datos para Transferencia -->
+  <div id="datosTransferencia" class="datos-banco">
+    <p style="margin-bottom:0.5rem;"><strong>🏦 Banco Azteca</strong></p>
+    <p style="margin-bottom:0.5rem;"><strong>Número de cuenta:</strong> 127180013098600503</p>
+    <p style="margin-bottom:0.5rem;"><strong>Beneficiario:</strong> Marco Morales</p>
+    <p style="font-size:0.9rem; color:#666;">💡 Realiza la transferencia y envía el comprobante por WhatsApp para confirmar tu pedido.</p>
+  </div>
+
+  <!-- Formulario para Tarjeta -->
+  <div id="datosTarjeta" style="display:none; background:#f0f8ff; padding:1rem; border-radius:8px; border-left:4px solid #3498db; margin-bottom:1rem;">
+    <p style="color:#2c3e50; font-size:0.95rem;">🔒 <strong>Pago seguro por WhatsApp</strong></p>
+    <p style="font-size:0.9rem; color:#666;">Por tu seguridad, los datos de tu tarjeta se comparten directamente contigo por WhatsApp. Te enviaremos el enlace seguro de pago.</p>
+  </div>
+
+  <button class="btn btn-verde" style="width:100%; font-size:1rem; margin-top:0.5rem;" onclick="procesarPago()">✅ Confirmar Pedido</button>
+</div>
 </div>
 </div>
 <div id="modalContacto" class="modal-fondo" onclick="cerrarModal(event, 'modalContacto')">
@@ -398,12 +462,10 @@ const firebaseConfig = {
   appId: "1:57683168586:web:72c01e8284350674a3c5b3"
 };
 
-
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const storage = firebase.storage();
 const CLAVE_ADMIN = "admin123";
-
 
 // === NAVEGACIÓN ===
 function mostrarSeccion(idSeccion) {
@@ -472,7 +534,8 @@ function actualizarContadorCarrito() {
 
 function agregarAlCarrito(id, nombre, precio) {
   carrito.push({ id, nombre, precio });
-  actualizarContadorCarrito();
+  actualizar
+ContadorCarrito();
   alert(`✅ "${nombre}" agregado al carrito`);
 }
 
@@ -494,11 +557,13 @@ function mostrarCarrito() {
   const contenido = document.getElementById('contenidoCarrito');
   const totalDiv = document.getElementById('totalCarrito');
   const btnVaciar = document.getElementById('btnVaciarCarrito');
+  const seccionPago = document.getElementById('seccionPago');
   
   if(carrito.length === 0) {
     contenido.innerHTML = '<p style="text-align:center; color:#999; padding:2rem;">Tu carrito está vacío</p>';
     totalDiv.style.display = 'none';
     btnVaciar.style.display = 'none';
+    seccionPago.style.display = 'none';
     return;
   }
   
@@ -519,6 +584,7 @@ function mostrarCarrito() {
   totalDiv.innerHTML = `Total: $${total.toLocaleString()} MXN`;
   totalDiv.style.display = 'block';
   btnVaciar.style.display = 'block';
+  seccionPago.style.display = 'block';
 }
 
 function abrirCarrito() {
@@ -528,6 +594,54 @@ function abrirCarrito() {
 
 function cerrarCarrito() {
   document.getElementById('modalCarrito').style.display = 'none';
+}
+
+// === PAGO ===
+function mostrarDatosPago() {
+  const metodoSeleccionado = document.querySelector('input[name="metodoPago"]:checked').value;
+  const datosTransferencia = document.getElementById('datosTransferencia');
+  const datosTarjeta = document.getElementById('datosTarjeta');
+  
+  datosTransferencia.style.display = metodoSeleccionado === 'transferencia' ? 'block' : 'none';
+  datosTarjeta.style.display = metodoSeleccionado === 'tarjeta' ? 'block' : 'none';
+}
+
+function procesarPago() {
+  if(carrito.length === 0) {
+    alert('🛒 Tu carrito está vacío');
+    return;
+  }
+
+  const metodoSeleccionado = document.querySelector('input[name="metodoPago"]:checked').value;
+  let total = carrito.reduce((suma, item) => suma + item.precio, 0);
+  
+  let mensaje = '¡Hola! Quiero hacer un pedido:%0A%0A';
+  mensaje += '📋 MI PEDIDO:%0A';
+  carrito.forEach(item => {
+    mensaje += `- ${item.nombre}: $${item.precio.toLocaleString()} MXN%0A`;
+  });
+  mensaje += `%0A💰 TOTAL: $${total.toLocaleString()} MXN%0A`;
+  mensaje += `💳 Método de pago: ${metodoSeleccionado === 'transferencia' ? 'Transferencia Bancaria' : metodoSeleccionado === 'tarjeta' ? 'Tarjeta de Crédito/Débito' : 'Por WhatsApp'}%0A%0A`;
+  
+  if(metodoSeleccionado === 'transferencia') {
+    mensaje += '✅ Voy a realizar la transferencia al Banco Azteca y enviar el comprobante.';
+  } else if(metodoSeleccionado === 'tarjeta') {
+    mensaje += '✅ Quiero pagar con tarjeta. Por favor envíenme el enlace de pago seguro.';
+  } else {
+    mensaje += '✅ Tengo algunas dudas sobre los productos y quiero coordinar mi compra.';
+  }
+
+  const numeroWhatsApp = '525577488603';
+  const url = `https://wa.me/${numeroWhatsApp}?text=${mensaje}`;
+  
+  window.open(url, '_blank');
+  
+  setTimeout(() => {
+    carrito = [];
+    actualizarContadorCarrito();
+    cerrarCarrito();
+    alert('✅ ¡Gracias por tu pedido! Te estamos redirigiendo a WhatsApp.');
+  }, 500);
 }
 
 // === BUSCADOR ===
@@ -543,8 +657,7 @@ document.getElementById('buscar').addEventListener('input', function() {
   });
 
   let mensajeViejo = document.getElementById('sin-resultados');
-  if(texto !== '' &&
-'' && !hayCoincidencias) {
+  if(texto !== '' && !hayCoincidencias) {
     if(!mensajeViejo) {
       document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
         '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
@@ -599,7 +712,6 @@ async function publicar() {
     alert('❌ Error al publicar: ' + error.message);
   }
 }
-
 
 // === CARGAR PRODUCTOS ===
 async function cargarProductos() {
