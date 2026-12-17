@@ -142,18 +142,18 @@ button:hover { background: #219653; }
     <label>💰 Monto recibido ($ MXN):</label>
     <input type="text" id="monto" placeholder="$ 0.00">
 
-    <label>📝 Mensaje adicional (opcional):</label>
-    <textarea id="mensajeExtra" placeholder="Ej: Nos comunicaremos contigo para coordinar la entrega..."></textarea>
-
     <div class="vista-correo">
         <h3>👀 Así se verá el correo:</h3>
         <p><strong>¡Hola <span id="vNombre">[Nombre]</span>!</strong><br><br>
-        ✅ Hemos recibido tu pago por: <strong><span id="vProducto">[Producto]</span></strong><br>
-        💰 Monto: <strong>$ <span id="vMonto">[Monto]</span> MXN</strong><br><br>
-        📦 ¡Excelente noticia! Tu pago ha sido confirmado. Estamos preparando tu pedido y te lo enviaremos lo antes posible.<br><br>
-        <em id="vExtra"></em><br><br>
-        Saludos cordiales,<br>
-        🏪 Mercado Texcoco</p>
+        ✅ Gracias por tu compra! Hemos recibido tu pago correctamente.<br><br>
+        📦 Tu producto está siendo preparado y va en camino.<br><br>
+        📋 Detalles del pedido:<br>
+        • Producto: <strong><span id="vProducto">[Producto]</span></strong><br>
+        • Monto: $<span id="vMonto">[Monto]</span> MXN<br>
+        • Fecha: <span id="vFecha">[Fecha]</span><br><br>
+        Si tienes alguna duda, no dudes en escribirnos.<br>
+        ¡Gracias por confiar en Mercado Texcoco! 💛<br><br>
+        — Equipo de Mercado Texcoco</p>
     </div>
 
     <button onclick="enviarCorreo()">📧 Enviar Correo de Confirmación</button>
@@ -167,14 +167,13 @@ button:hover { background: #219653; }
 document.getElementById('nombre').addEventListener('input', actualizarVista);
 document.getElementById('producto').addEventListener('input', actualizarVista);
 document.getElementById('monto').addEventListener('input', actualizarVista);
-document.getElementById('mensajeExtra').addEventListener('input', actualizarVista);
 
 function actualizarVista() {
     document.getElementById('vNombre').textContent = document.getElementById('nombre').value || '[Nombre]';
     document.getElementById('vProducto').textContent = document.getElementById('producto').value || '[Producto]';
     document.getElementById('vMonto').textContent = document.getElementById('monto').value || '[Monto]';
-    document.getElementById('vExtra').textContent = document.getElementById('mensajeExtra').value ? 
-        document.getElementById('mensajeExtra').value : '';
+    const hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('vFecha').textContent = hoy;
 }
 
 async function enviarCorreo() {
@@ -182,7 +181,6 @@ async function enviarCorreo() {
     const correo = document.getElementById('correo').value.trim();
     const producto = document.getElementById('producto').value.trim();
     const monto = document.getElementById('monto').value.trim();
-    const mensajeExtra = document.getElementById('mensajeExtra').value.trim();
     const resultado = document.getElementById('mensajeResultado');
 
     resultado.style.display = 'none';
@@ -207,28 +205,13 @@ async function enviarCorreo() {
         year: 'numeric'
     });
 
-    const mensajeCompleto = `¡Hola ${nombre}! ✅
-
-Hemos recibido tu pago por: ${producto}
-💰 Monto: $${monto} MXN
-📅 Fecha: ${fecha}
-
-📦 ¡Excelente noticia! Tu pago ha sido confirmado. Estamos preparando tu pedido y te lo enviaremos lo antes posible.
-
-${mensajeExtra ? mensajeExtra : ''}
-
-Saludos cordiales,
-🏪 Mercado Texcoco
-Compra y vende de todo en Texcoco y alrededores
-WhatsApp: +52 55 7748 8603`;
-
     try {
-        const respuesta = await emailjs.send("service_33yvnik", "template_o3a541a", {
+        const respuesta = await emailjs.send("service_33yvnk", "template_y7c2quq", {
             cliente: nombre,
             producto: producto,
             monto: monto,
             fecha: fecha,
-            mensaje: mensajeCompleto
+            email: correo
         });
 
         resultado.textContent = '✅ ¡Correo enviado con éxito!';
@@ -239,7 +222,6 @@ WhatsApp: +52 55 7748 8603`;
         document.getElementById('correo').value = '';
         document.getElementById('producto').value = '';
         document.getElementById('monto').value = '';
-        document.getElementById('mensajeExtra').value = '';
         actualizarVista();
 
         setTimeout(() => {
