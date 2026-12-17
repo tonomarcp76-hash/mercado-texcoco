@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
   (function(){
-    emailjs.init("z4Hl1J-PVR-e8rTj9");
+    emailjs.init("z4Hi1J-PVR-e8rTj9");
   })();
 </script>
 
@@ -145,7 +145,6 @@ button:hover { background: #219653; }
     <label>📝 Mensaje adicional (opcional):</label>
     <textarea id="mensajeExtra" placeholder="Ej: Nos comunicaremos contigo para coordinar la entrega..."></textarea>
 
-    <!-- Vista previa del correo -->
     <div class="vista-correo">
         <h3>👀 Así se verá el correo:</h3>
         <p><strong>¡Hola <span id="vNombre">[Nombre]</span>!</strong><br><br>
@@ -165,7 +164,6 @@ button:hover { background: #219653; }
 </div>
 
 <script>
-// Actualizar vista previa en tiempo real
 document.getElementById('nombre').addEventListener('input', actualizarVista);
 document.getElementById('producto').addEventListener('input', actualizarVista);
 document.getElementById('monto').addEventListener('input', actualizarVista);
@@ -225,7 +223,7 @@ Compra y vende de todo en Texcoco y alrededores
 WhatsApp: +52 55 7748 8603`;
 
     try {
-        const respuesta = await emailjs.send("service_33yvnk", "template_y7c2quq", {
+        const respuesta = await emailjs.send("service_33yvnik", "template_o3a541a", {
             cliente: nombre,
             producto: producto,
             monto: monto,
@@ -237,7 +235,6 @@ WhatsApp: +52 55 7748 8603`;
         resultado.className = 'mensaje exito';
         resultado.style.display = 'block';
 
-        // Limpiar formulario
         document.getElementById('nombre').value = '';
         document.getElementById('correo').value = '';
         document.getElementById('producto').value = '';
@@ -260,3 +257,4 @@ WhatsApp: +52 55 7748 8603`;
 
 </body>
 </html>
+
