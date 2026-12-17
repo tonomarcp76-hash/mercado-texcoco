@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✅ Confirmar Pago — Mercado Texcoco</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  (function(){
+    emailjs.init("z4HI1J-PVR-e8rTj9");
+  })();
+</script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body {
+    background: linear-gradient(135deg, #f8f9fa, #e9f5e9);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.tarjeta {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    max-width: 500px;
+    width: 100%;
+}
+
+h1 {
+    color: #27ae60;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+}
+
+.subtitulo {
+    text-align: center;
+    color: #666;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+}
+
+label {
+    display: block;
+    margin-top: 1.2rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #d35400;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 0.9rem;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+input:focus, textarea:focus { border-color: #d35400; }
+
+textarea { min-height: 100px; resize: vertical; }
+
+button {
+    width: 100%;
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    transition: background 0.3s;
+}
+
+button:hover { background: #219653; }
+
+.mensaje {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    display: none;
+    text-align: center;
+    font-weight: 500;
+}
+
+.exito { background: #eafaf1; color: #27ae60; border: 1px solid #27ae60; }
+.error { background: #fdecea; color: #e74c3c; border: 1px solid #e74c3c; }
+
+.enlace-volver {
+    display: block;
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #d35400;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.enlace-volver:hover { text-decoration: underline; }
+
+.vista-correo {
+    margin-top: 1.5rem;
+    padding: 1.2rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+    border-left: 4px solid #d35400;
+}
+
+.vista-correo h3 {
+    font-size: 0.9rem;
+    color: #d35400;
+    margin-bottom: 0.8rem;
+}
+
+.vista-correo p { font-size: 0.9rem; color: #444; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="tarjeta">
+    <h1>✅ Pago Recibido</h1>
+    <p class="subtitulo">Envía el correo de confirmación a tu cliente</p>
+
+    <label>👤 Nombre del cliente:</label>
+    <input type="text" id="nombre" placeholder="Nombre del cliente">
+
+    <label>✉️ Correo del cliente:</label>
+    <input type="email" id="correo" placeholder="correo@ejemplo.com">
+
+    <label>📦 Nombre del producto:</label>
+    <input type="text" id="producto" placeholder="Ej: Bicicleta azul">
+
+    <label>💰 Monto recibido ($ MXN):</label>
+    <input type="text" id="monto" placeholder="$ 0.00">
+
+    <label>📝 Mensaje adicional (opcional):</label>
+    <textarea id="mensajeExtra" placeholder="Ej: Nos comunicaremos contigo para coordinar la entrega..."></textarea>
+
+    <!-- Vista previa del correo -->
+    <div class="vista-correo">
+        <h3>👀 Así se verá el correo:</h3>
+        <p><strong>¡Hola <span id="vNombre">[Nombre]</span>!</strong><br><br>
+        ✅ Hemos recibido tu pago por: <strong><span id="vProducto">[Producto]</span></strong><br>
+        💰 Monto: <strong>$ <span id="vMonto">[Monto]</span> MXN</strong><br><br>
+        📦 ¡Excelente noticia! Tu pago ha sido confirmado. Estamos preparando tu pedido y te lo enviaremos lo antes posible.<br><br>
+        <em id="vExtra"></em><br><br>
+        Saludos cordiales,<br>
+        🏪 Mercado Texcoco</p>
+    </div>
+
+    <button onclick="enviarCorreo()">📧 Enviar Correo de Confirmación</button>
+
+    <div id="mensajeResultado" class="mensaje"></div>
+
+    <a href="index.html" class="enlace-volver">← Volver a Mercado Texcoco</a>
+</div>
+
+<script>
+// Actualizar vista previa en tiempo real
+document.getElementById('nombre').addEventListener('input', actualizarVista);
+document.getElementById('producto').addEventListener('input', actualizarVista);
+document.getElementById('monto').addEventListener('input', actualizarVista);
+document.getElementById('mensajeExtra').addEventListener('input', actualizarVista);
+
+function actualizarVista() {
+    document.getElementById('vNombre').textContent = document.getElementById('nombre').value || '[Nombre]';
+    document.getElementById('vProducto').textContent = document.getElementById('producto').value || '[Producto]';
+    document.getElementById('vMonto').textContent = document.getElementById('monto').value || '[Monto]';
+    document.getElementById('vExtra').textContent = document.getElementById('mensajeExtra').value ? 
+        document.getElementById('mensajeExtra').value : '';
+}
+
+async function enviarCorreo() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const correo = document.getElementById('correo').value.trim();
+    const producto = document.getElementById('producto').value.trim();
+    const monto = document.getElementById('monto').value.trim();
+    const mensajeExtra = document.getElementById('mensajeExtra').value.trim();
+    const resultado = document.getElementById('mensajeResultado');
+
+    resultado.style.display = 'none';
+
+    if(!nombre || !correo || !producto || !monto) {
+        resultado.textContent = '⚠️ Completa todos los campos obligatorios';
+        resultado.className = 'mensaje error';
+        resultado.style.display = 'block';
+        return;
+    }
+
+    if(!correo.includes('@') || !correo.includes('.')) {
+        resultado.textContent = '⚠️ Escribe un correo válido';
+        resultado.className = 'mensaje error';
+        resultado.style.display = 'block';
+        return;
+    }
+
+    const fecha = new Date().toLocaleDateString('es-MX', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+
+    const mensajeCompleto = `¡Hola ${nombre}! ✅
+
+Hemos recibido tu pago por: ${producto}
+💰 Monto: $${monto} MXN
+📅 Fecha: ${fecha}
+
+📦 ¡Excelente noticia! Tu pago ha sido confirmado. Estamos preparando tu pedido y te lo enviaremos lo antes posible.
+
+${mensajeExtra ? mensajeExtra : ''}
+
+Saludos cordiales,
+🏪 Mercado Texcoco
+Compra y vende de todo en Texcoco y alrededores
+WhatsApp: +52 55 7748 8603`;
+
+    try {
+        const respuesta = await emailjs.send("service_33yvnk", "template_y7c2quq", {
+            cliente: nombre,
+            producto: producto,
+            monto: monto,
+            fecha: fecha,
+            mensaje: mensajeCompleto
+        });
+
+        resultado.textContent = '✅ ¡Correo enviado con éxito!';
+        resultado.className = 'mensaje exito';
+        resultado.style.display = 'block';
+
+        // Limpiar formulario
+        document.getElementById('nombre').value = '';
+        document.getElementById('correo').value = '';
+        document.getElementById('producto').value = '';
+        document.getElementById('monto').value = '';
+        document.getElementById('mensajeExtra').value = '';
+        actualizarVista();
+
+        setTimeout(() => {
+            resultado.style.display = 'none';
+        }, 6000);
+
+    } catch(error) {
+        console.error('Error:', error);
+        resultado.textContent = '❌ No se pudo enviar. Revisa tu conexión y configuración de EmailJS.';
+        resultado.className = 'mensaje error';
+        resultado.style.display = 'block';
+    }
+}
+</script>
+
+</body>
+</html>
