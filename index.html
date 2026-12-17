@@ -624,9 +624,8 @@ function procesarPago() {
   mensaje += `💳 Método de pago: ${metodoSeleccionado === 'transferencia' ? 'Transferencia Bancaria' : metodoSeleccionado === 'tarjeta' ? 'Tarjeta de Crédito/Débito' : 'Por WhatsApp'}%0A%0A`;
   
   if(metodoSeleccionado === 'transferencia') {
-    // 🔴 TRANSFERENCIA: abre Mercado Pago, NO WhatsApp
-    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n✅ Se abrirá tu enlace de Mercado Pago.\nEscribe ese monto y completa tu pago.\n\nDespués de pagar, envíanos tu comprobante. ¡Gracias!`);
-    window.open("https://link.mercadopago.com.mx/mercadotexcoco", "_blank");
+    // 🏦 TRANSFERENCIA BANCARIA: muestra los datos de tu cuenta
+    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n🏦 DATOS PARA LA TRANSFERENCIA:\n\n(ESCRIBE AQUÍ TU NÚMERO DE CUENTA, CLABE Y BANCO)\n\nDespués de realizarla, envíanos tu comprobante por WhatsApp. ¡Gracias!`);
     
     setTimeout(() => {
       carrito = [];
@@ -635,20 +634,18 @@ function procesarPago() {
     }, 500);
     
   } else if(metodoSeleccionado === 'tarjeta') {
-    mensaje += '✅ Quiero pagar con tarjeta. Por favor envíenme el enlace de pago seguro.';
-    
-    const numeroWhatsApp = '525577488603';
-    const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
-    window.open(url, '_blank');
+    // 💳 TARJETA: abre directamente el link de Mercado Pago
+    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n✅ Se abrirá tu enlace de Mercado Pago para pagar con tarjeta.\nEscribe ese monto y completa tu pago. ¡Gracias!`);
+    window.open("https://link.mercadopago.com.mx/mercadotexcoco", "_blank");
     
     setTimeout(() => {
       carrito = [];
       actualizarContadorCarrito();
       cerrarCarrito();
-      alert('✅ ¡Gracias por tu pedido! Te estamos redirigiendo a WhatsApp.');
     }, 500);
     
   } else {
+    // 💬 CONSULTA POR WHATSAPP
     mensaje += '✅ Tengo algunas dudas sobre los productos y quiero coordinar mi compra.';
     
     const numeroWhatsApp = '525577488603';
@@ -663,6 +660,7 @@ function procesarPago() {
     }, 500);
   }
 }
+
 
 
 // === BUSCADOR ===
