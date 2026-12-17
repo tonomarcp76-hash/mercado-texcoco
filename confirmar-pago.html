@@ -206,12 +206,12 @@ async function enviarCorreo() {
     });
 
     try {
-        const respuesta = await emailjs.send("service_33yvnk", "template_y7c2quq", {
+        const respuesta = await emailjs.send("service_sfli4o7", "template_y7c2quq", {
             cliente: nombre,
             producto: producto,
             monto: monto,
             fecha: fecha,
-            email: correo
+            "correo electrónico": correo
         });
 
         resultado.textContent = '✅ ¡Correo enviado con éxito!';
@@ -239,4 +239,3 @@ async function enviarCorreo() {
 
 </body>
 </html>
-
