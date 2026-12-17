@@ -511,7 +511,8 @@ function abrirContacto() {
 }
 
 function cerrarContacto() {
-  document.getElementById('modalContacto').style.display = 'none';
+  document.getElementById('modal
+Contacto').style.display = 'none';
 }
 
 function cerrarModal(event, idModal) {
@@ -524,8 +525,6 @@ function cerrarModal(event, idModal) {
 let archivoImagen = null;
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
-  const archivo = e.target.files
-[...continuación]
   const archivo = e.target.files[0];
   const vistaPrevia = document.getElementById('vistaPrevia');
   const imagenPrevia = document.getElementById('imagenPrevia');
@@ -722,7 +721,6 @@ async function enviarConfirmacionPago() {
     mensajeDiv.style.color = '#27ae60';
     mensajeDiv.style.display = 'block';
     
-    // Limpiar campos
     document.getElementById('nombreCorreoCliente').value = '';
     document.getElementById('correoCliente').value = '';
     document.getElementById('productoConfirmar').value = '';
@@ -890,10 +888,8 @@ async function eliminarProducto(id) {
   try {
     await db.collection('productos').doc(id).delete();
     alert('✅ Producto eliminado');
-cargarListaAdmin();
-cargarProductos();
-
-
+    cargarListaAdmin();
+    cargarProductos();
   } catch(error) {
     alert('❌ Error al eliminar: ' + error.message);
   }
