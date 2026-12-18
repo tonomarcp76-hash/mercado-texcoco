@@ -148,8 +148,36 @@ background-position: center;
 .tarjeta .info { padding: 1.3rem; }
 .tarjeta h3 { color: #2c3e50; margin-bottom: 0.6rem; font-size: 1.2rem; }
 .tarjeta .vendedor { color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.7rem; }
-.tarjeta .precio { color: #27ae60; font-weight: bold; font-size: 1.3rem; margin-bottom: 0.9rem; }
-.tarjeta .descripcion { font-size: 0.9rem; color: #555; margin-bottom: 1rem; }
+.tarjeta .precio { color: #27ae60; font-weight: bold; font-size: 1.3rem; margin-bottom: 0.5rem; }
+.tarjeta .descripcion { font-size: 0.9rem; color: #555; margin-bottom: 0.7rem; }
+
+.disponibles {
+color: #28a745;
+font-weight: bold;
+font-size: 0.9rem;
+margin-bottom: 0.4rem;
+}
+
+.poco-stock {
+color: #f39c12;
+font-weight: bold;
+font-size: 0.85rem;
+margin-bottom: 0.4rem;
+}
+
+.agotado {
+color: #dc3545;
+font-weight: bold;
+font-size: 0.95rem;
+margin-bottom: 0.5rem;
+}
+
+.comision-clausula {
+font-size: 10px;
+color: #888;
+margin-top: 0.6rem;
+font-style: italic;
+}
 
 .btn {
 display: inline-block;
@@ -166,7 +194,13 @@ font-size: 0.9rem;
 width: 100%;
 }
 
-.btn:hover { background: #b03a00; }
+.btn:disabled {
+background: #ccc;
+cursor: not-allowed;
+opacity: 0.6;
+}
+
+.btn:hover:not(:disabled) { background: #b03a00; }
 .btn-verde { background: #27ae60; }
 .btn-verde:hover { background: #1e8449; }
 .btn-rojo { background: #e74c3c; padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
@@ -352,6 +386,8 @@ margin: 1rem 0;
 <input type="text" id="vendedorProducto" placeholder="Tu nombre">
 <label>Precio ($ MXN):</label>
 <input type="number" id="precioProducto" placeholder="Solo números">
+<label>Cantidad en existencia:</label>
+<input type="number" id="existenciasProducto" min="1" value="1" placeholder="Ej: 10">
 <label>Descripción:</label>
 <textarea id="descripcionProducto" placeholder="Describe el producto, estado, ubicación..." style="min-height:100px;"></textarea>
 <label>📸 Foto del producto:</label>
@@ -500,7 +536,7 @@ document.getElementById('fotoProducto').addEventListener('change', function(e) {
   if (!archivo) return;
   if (!archivo.type.startsWith('image/')) {
     mensajeFoto.textContent = '⚠️ El archivo no es una imagen';
-    mensajeFoto.style.display = 'block';
+    mensajeFoto.style.display = 'block
     return;
   }
   if (archivo.size > 5 * 1024 * 1024) {
@@ -533,11 +569,17 @@ function actualizarContadorCarrito() {
 }
 
 function agregarAlCarrito(id, nombre, precio) {
-    carrito.push({ id, nombre, precio });
-    actualizarContadorCarrito();  // ✅ El nombre correcto
-    alert(`✅ "${nombre}" agregado al carrito`);
-
-
+    const productoRef = db.collection('productos').doc(id);
+    productoRef.get().then(doc => {
+      const producto = doc.data();
+      if (!producto.stock || producto.stock <= 0) {
+        alert('❌ Este producto está agotado');
+        return;
+      }
+      carrito.push({ id, nombre, precio });
+      actualizarContadorCarrito();
+      alert(`✅ "${nombre}" agregado al carrito`);
+    });
 }
 
 function eliminarDelCarrito(indice) {
@@ -597,6 +639,20 @@ function cerrarCarrito() {
   document.getElementById('modalCarrito').style.display = 'none';
 }
 
+// === DESCONTAR EXISTENCIAS ===
+async function descontarExistencias(idProducto, cantidad = 1) {
+  const refProducto = db.collection('productos').doc(idProducto);
+  try {
+    await refProducto.update({
+      stock: firebase.firestore.FieldValue.increment(-cantidad),
+      vendidos: firebase.firestore.FieldValue.increment(cantidad)
+    });
+    console.log('✅ Inventario actualizado');
+  } catch (error) {
+    console.error('❌ Error al actualizar inventario:', error);
+  }
+}
+
 // === PAGO ===
 function mostrarDatosPago() {
   const metodoSeleccionado = document.querySelector('input[name="metodoPago"]:checked').value;
@@ -607,7 +663,7 @@ function mostrarDatosPago() {
   datosTarjeta.style.display = metodoSeleccionado === 'tarjeta' ? 'block' : 'none';
 }
 
-function procesarPago() {
+async function procesarPago() {
   if(carrito.length === 0) {
     alert('🛒 Tu carrito está vacío');
     return;
@@ -625,44 +681,52 @@ function procesarPago() {
   mensaje += `💳 Método de pago: ${metodoSeleccionado === 'transferencia' ? 'Transferencia Bancaria' : metodoSeleccionado === 'tarjeta' ? 'Tarjeta de Crédito/Débito' : 'Por WhatsApp'}%0A%0A`;
   
   if(metodoSeleccionado === 'transferencia') {
-    // 🏦 TRANSFERENCIA BANCARIA: muestra los datos de tu cuenta
-    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n🏦 DATOS PARA LA TRANSFERENCIA:\n\n(ESCRIBE AQUÍ TU NÚMERO DE CUENTA, CLABE Y BANCO)\n\nDespués de realizarla, envíanos tu comprobante por WhatsApp. ¡Gracias!`);
+    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n🏦 DATOS PARA LA TRANSFERENCIA:\nBanco Azteca\nNúmero de cuenta: 127180013098600503\nBeneficiario: Marco Morales\n\nDespués de realizarla, envía el comprobante por WhatsApp. ¡Gracias!`);
     
-    setTimeout(() => {
-      carrito = [];
-      actualizarContadorCarrito();
-      cerrarCarrito();
-    }, 500);
+    // ✅ Descontar existencias
+    for (const item of carrito) {
+      await descontarExistencias(item.id, 1);
+    }
+    
+    carrito = [];
+    actualizarContadorCarrito();
+    cerrarCarrito();
+    cargarProductos();
     
   } else if(metodoSeleccionado === 'tarjeta') {
-    // 💳 TARJETA: abre directamente el link de Mercado Pago
-    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n✅ Se abrirá tu enlace de Mercado Pago para pagar con tarjeta.\nEscribe ese monto y completa tu pago. ¡Gracias!`);
+    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n✅ Se abrirá Mercado Pago para completar tu pago. ¡Gracias!`);
+    
+    // ✅ Descontar existencias
+    for (const item of carrito) {
+      await descontarExistencias(item.id, 1);
+    }
+    
     window.open("https://link.mercadopago.com.mx/mercadotexcoco", "_blank");
     
-    setTimeout(() => {
-      carrito = [];
-      actualizarContadorCarrito();
-      cerrarCarrito();
-    }, 500);
+    carrito = [];
+    actualizarContadorCarrito();
+    cerrarCarrito();
+    cargarProductos();
     
   } else {
-    // 💬 CONSULTA POR WHATSAPP
-    mensaje += '✅ Tengo algunas dudas sobre los productos y quiero coordinar mi compra.';
+    mensaje += '✅ Tengo algunas dudas y quiero coordinar mi compra.';
     
     const numeroWhatsApp = '525577488603';
     const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
     
-    setTimeout(() => {
-      carrito = [];
-      actualizarContadorCarrito();
-      cerrarCarrito();
-      alert('✅ ¡Gracias por tu pedido! Te estamos redirigiendo a WhatsApp.');
-    }, 500);
+    // ✅ Descontar existencias
+    for (const item of carrito) {
+      await descontarExistencias(item.id, 1);
+    }
+    
+    carrito = [];
+    actualizarContadorCarrito();
+    cerrarCarrito();
+    cargarProductos();
+    alert('✅ ¡Gracias! Te estamos redirigiendo a WhatsApp.');
   }
 }
-
-
 
 // === BUSCADOR ===
 document.getElementById('buscar').addEventListener('input', function() {
@@ -693,10 +757,11 @@ async function publicar() {
   const vendedor = document.getElementById('vendedorProducto').value.trim();
   const precio = parseFloat(document.getElementById('precioProducto').value);
   const descripcion = document.getElementById('descripcionProducto').value.trim();
+  const existencias = parseInt(document.getElementById('existenciasProducto').value);
   const foto = archivoImagen;
 
-  if(!nombre || !vendedor || !precio) {
-    alert('⚠️ Completa nombre, vendedor y precio');
+  if(!nombre || !vendedor || !precio || isNaN(existencias)) {
+    alert('⚠️ Completa nombre, vendedor, precio y existencias');
     return;
   }
 
@@ -716,6 +781,8 @@ async function publicar() {
       precio,
       descripcion,
       urlFoto,
+      stock: existencias,
+      vendidos: 0,
       fecha: firebase.firestore.FieldValue.serverTimestamp()
     });
 
@@ -724,6 +791,7 @@ async function publicar() {
     document.getElementById('vendedorProducto').value = '';
     document.getElementById('precioProducto').value = '';
     document.getElementById('descripcionProducto').value = '';
+    document.getElementById('existenciasProducto').value = '';
     quitarFoto();
     mostrarSeccion('seccionTodos');
     cargarProductos();
@@ -751,6 +819,17 @@ async function cargarProductos() {
       const p = doc.data();
       const id = doc.id;
 
+      let stockHTML = '';
+      let botonHTML = '';
+
+      if (p.stock > 0) {
+        stockHTML = `<p class="disponibles">📦 Disponibles: ${p.stock}${p.stock <= 3 ? `<span class="poco-stock"> — ¡Solo quedan ${p.stock}!</span>` : ''}</p>`;
+        botonHTML = `<button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>`;
+      } else {
+        stockHTML = `<p class="agotado">❌ AGOTADO</p>`;
+        botonHTML = `<button class="btn" disabled>🛒 Sin existencias</button>`;
+      }
+
       grid.innerHTML += `
       <div class="tarjeta producto-firebase">
         <div class="imagen" style="${p.urlFoto ? `background-image:url('${p.urlFoto}')` : ''}">
@@ -761,7 +840,9 @@ async function cargarProductos() {
           <p class="vendedor">👤 ${p.vendedor}</p>
           <p class="precio">$${p.precio.toLocaleString()} MXN</p>
           <p class="descripcion">${p.descripcion || 'Sin descripción'}</p>
-          <button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>
+          ${stockHTML}
+          ${botonHTML}
+          <p class="comision-clausula">*Por cada venta se cobra el 30% de comisión</p>
         </div>
       </div>`;
     });
@@ -770,7 +851,7 @@ async function cargarProductos() {
     grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:red;">❌ Error: ${error.message}</p>`;
   }
 }
-
+    
 // === ADMINISTRADOR ===
 function entrarAdmin() {
   const clave = document.getElementById('claveAdmin').value;
@@ -799,7 +880,7 @@ async function cargarListaAdmin() {
       <div class="item-admin">
         <div>
           <strong>${p.nombre}</strong><br>
-          <small>👤 ${p.vendedor} — $${p.precio.toLocaleString()} MXN</small>
+          <small>👤 ${p.vendedor} — $${p.precio.toLocaleString()} MXN | 📦 Stock: ${p.stock || 0} | Vendidos: ${p.vendidos || 0}</small>
         </div>
         <button class="btn btn-borrar" onclick="eliminarProducto('${doc.id}')">🗑️ Eliminar</button>
       </div>`;
@@ -826,5 +907,6 @@ document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
+
 
 
