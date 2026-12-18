@@ -536,12 +536,13 @@ document.getElementById('fotoProducto').addEventListener('change', function(e) {
   if (!archivo) return;
   if (!archivo.type.startsWith('image/')) {
     mensajeFoto.textContent = '⚠️ El archivo no es una imagen';
-    mensajeFoto.style.display = 'block
+    mensajeFoto.style.display = 'block';
     return;
   }
   if (archivo.size > 5 * 1024 * 1024) {
     mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 5MB';
-    mensajeFoto.style.display = 'block';
+    mensajeFoto.style
+.display = 'block';
     return;
   }
 
@@ -571,6 +572,7 @@ function actualizarContadorCarrito() {
 function agregarAlCarrito(id, nombre, precio) {
     const productoRef = db.collection('productos').doc(id);
     productoRef.get().then(doc => {
+      if (!doc.exists) return;
       const producto = doc.data();
       if (!producto.stock || producto.stock <= 0) {
         alert('❌ Este producto está agotado');
@@ -579,7 +581,7 @@ function agregarAlCarrito(id, nombre, precio) {
       carrito.push({ id, nombre, precio });
       actualizarContadorCarrito();
       alert(`✅ "${nombre}" agregado al carrito`);
-    });
+    }).catch(err => console.error(err));
 }
 
 function eliminarDelCarrito(indice) {
@@ -683,7 +685,6 @@ async function procesarPago() {
   if(metodoSeleccionado === 'transferencia') {
     alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n🏦 DATOS PARA LA TRANSFERENCIA:\nBanco Azteca\nNúmero de cuenta: 127180013098600503\nBeneficiario: Marco Morales\n\nDespués de realizarla, envía el comprobante por WhatsApp. ¡Gracias!`);
     
-    // ✅ Descontar existencias
     for (const item of carrito) {
       await descontarExistencias(item.id, 1);
     }
@@ -696,7 +697,6 @@ async function procesarPago() {
   } else if(metodoSeleccionado === 'tarjeta') {
     alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n✅ Se abrirá Mercado Pago para completar tu pago. ¡Gracias!`);
     
-    // ✅ Descontar existencias
     for (const item of carrito) {
       await descontarExistencias(item.id, 1);
     }
@@ -715,7 +715,6 @@ async function procesarPago() {
     const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
     
-    // ✅ Descontar existencias
     for (const item of carrito) {
       await descontarExistencias(item.id, 1);
     }
@@ -907,6 +906,5 @@ document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
-
 
 
