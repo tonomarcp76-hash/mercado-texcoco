@@ -822,12 +822,13 @@ async function cargarProductos() {
       let botonHTML = '';
 
       if (p.stock > 0) {
-        stockHTML = `<p class="disponibles">📦 Disponibles: ${p.stock}${p.stock <= 3 ? `<span class="poco-stock"> — ¡Solo quedan ${p.stock}!</span>` : ''}</p>`;
-        botonHTML = `<button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>`;
-      } else {
-        stockHTML = `<p class="agotado">❌ AGOTADO</p>`;
-        botonHTML = `<button class="btn" disabled>🛒 Sin existencias</button>`;
-      }
+  stockHTML = `<p class="disponibles">📦 Disponibles: ${p.stock}</p>`;
+  botonHTML = `<button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>`;
+} else {
+  stockHTML = `<p class="agotado">❌ AGOTADO</p>`;
+  botonHTML = `<button class="btn" disabled>🛒 Sin existencias</button>`;
+}
+
 
       grid.innerHTML += `
       <div class="tarjeta producto-firebase">
