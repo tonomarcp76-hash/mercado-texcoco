@@ -145,6 +145,7 @@ background-size: cover;
 background-position: center;
 cursor: zoom-in;
 transition: transform 0.2s ease;
+position: relative;
 }
 
 .tarjeta .imagen:hover { transform: scale(1.02); }
@@ -346,21 +347,32 @@ border-left: 4px solid #d35400;
 margin: 1rem 0;
 }
 
-#visor-imagen {
+.contador-fotos {
+position: absolute;
+bottom: 8px;
+right: 8px;
+background: rgba(0,0,0,0.6);
+color: white;
+padding: 3px 8px;
+border-radius: 12px;
+font-size: 0.75rem;
+}
+
+#visorImagen {
 display: none;
 position: fixed;
 top: 0;
 left: 0;
 width: 100%;
 height: 100%;
-background: rgba(0,0,0,0.85);
+background: rgba(0,0,0,0.9);
 z-index: 9999;
-justify-content: center;
+flex-direction: column;
 align-items: center;
-cursor: pointer;
+justify-content: center;
 }
 
-#visor-imagen .cerrar-visor {
+#cerrarVisor {
 position: absolute;
 top: 20px;
 right: 30px;
@@ -368,23 +380,48 @@ color: white;
 font-size: 40px;
 font-weight: bold;
 cursor: pointer;
+z-index: 10000;
 }
 
-#visor-imagen .cerrar-visor:hover { color: #00ffcc; }
+#anteriorFoto, #siguienteFoto {
+position: absolute;
+top: 50%;
+transform: translateY(-50%);
+background: none;
+border: none;
+color: white;
+font-size: 50px;
+cursor: pointer;
+padding: 0 20px;
+z-index: 10000;
+}
 
-#imagen-ampliada {
-max-width: 90%;
-max-height: 85vh;
-border-radius: 4px;
+#anteriorFoto { left: 20px; }
+#siguienteFoto { right: 20px; }
+
+#imagenGrande {
+max-width: 85%;
+max-height: 75vh;
+border-radius: 8px;
 box-shadow: 0 0 30px rgba(0,0,0,0.5);
+}
+
+#contadorFotos {
+color: white;
+margin-top: 15px;
+font-size: 1rem;
 }
 </style>
 </head>
 <body>
 
-<div id="visor-imagen">
-    <span class="cerrar-visor">&times;</span>
-    <img id="imagen-ampliada" src="" alt="Imagen ampliada">
+<!-- VISOR DE IMÁGENES EN GRANDE -->
+<div id="visorImagen">
+  <span id="cerrarVisor">&times;</span>
+  <button id="anteriorFoto">&#10094;</button>
+  <img id="imagenGrande" src="" alt="Imagen ampliada">
+  <button id="siguienteFoto">&#10095;</button>
+  <p id="contadorFotos"></p>
 </div>
 
 <header>
@@ -430,12 +467,12 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 <input type="number" id="existenciasProducto" min="1" value="1" placeholder="Ej: 10">
 <label>Descripción:</label>
 <textarea id="descripcionProducto" placeholder="Describe el producto, estado, ubicación..." style="min-height:100px;"></textarea>
-<label>📸 Foto del producto:</label>
-<input type="file" id="fotoProducto" accept="image/*" style="border:none; padding:0;">
+<label>📸 Fotos del producto (puedes seleccionar varias):</label>
+<input type="file" id="fotoProducto" accept="image/*" multiple style="border:none; padding:0;">
 <div class="vista-previa" id="vistaPrevia" style="display:none;">
-<p style="color:#d35400; font-weight:bold;">✅ Foto seleccionada:</p>
-<img id="imagenPrevia">
-<button type="button" onclick="quitarFoto()" class="btn btn-rojo" style="margin-top:10px;">❌ Quitar foto</button>
+<p style="color:#d35400; font-weight:bold;">✅ Fotos seleccionadas:</p>
+<div id="contenedorFotosPrevia" style="display:flex; gap:10px; flex-wrap:wrap; margin:10px 0;"></div>
+<button type="button" onclick="quitarFotos()" class="btn btn-rojo" style="margin-top:10px;">❌ Quitar todas las fotos</button>
 </div>
 <p id="mensajeFoto" style="color:#e74c3c; margin-top:8px; display:none;"></p>
 <button class="btn btn-verde" style="width:100%; font-size:1.05rem; margin-top:1rem;" onclick="publicar()">📢 Publicar Producto</button>
@@ -543,33 +580,51 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const CLAVE_ADMIN = "admin123";
 
+let fotosActuales = [];
+let indiceFotoActual = 0;
+
+function abrirVisor(fotos, indice = 0) {
+  fotosActuales = fotos;
+  indiceFotoActual = indice;
+  const visor = document.getElementById('visorImagen');
+  const imgGrande = document.getElementById('imagenGrande');
+  const contador = document.getElementById('contadorFotos');
+  
+  imgGrande.src = fotosActuales[indiceFotoActual];
+  contador.textContent = `${indiceFotoActual + 1} / ${fotosActuales.length}`;
+  visor.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarVisor() {
+  document.getElementById('visorImagen').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+function fotoAnterior() {
+  if (indiceFotoActual > 0) {
+    indiceFotoActual--;
+    document.getElementById('imagenGrande').src = fotosActuales[indiceFotoActual];
+    document.getElementById('contadorFotos').textContent = `${indiceFotoActual + 1} / ${fotosActuales.length}`;
+  }
+}
+
+function fotoSiguiente() {
+  if (indiceFotoActual < fotosActuales.length - 1) {
+    indiceFotoActual++;
+    document.getElementById('imagenGrande').src = fotosActuales[indiceFotoActual];
+    document.getElementById('contadorFotos').textContent = `${indiceFotoActual + 1} / ${fotosActuales.length}`;
+  }
+}
+
+// Eventos del visor de imágenes
 document.addEventListener('DOMContentLoaded', function() {
-    const visor = document.getElementById('visor-imagen');
-    const imagenAmpliada = document.getElementById('imagen-ampliada');
-    const cerrarVisor = document.querySelector('.cerrar-visor');
-
-    document.getElementById('gridProductos').addEventListener('click', function(e) {
-        const tarjeta = e.target.closest('.tarjeta');
-        if (tarjeta) {
-            const fondo = tarjeta.querySelector('.imagen');
-            const estilo = window.getComputedStyle(fondo);
-            const bgImage = estilo.backgroundImage;
-           
-            if (bgImage && bgImage !== 'none') {
-                const url = bgImage.replace(/url\(["']?/, '').replace(/["']?\)$/, '');
-                imagenAmpliada.src = url;
-                visor.style.display = 'flex';
-                document.body.style.overflow = 'hidden';
-            }
-        }
-    });
-
-    visor.addEventListener('click', function(e) {
-        if (e.target === visor || e.target === cerrarVisor) {
-            visor.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-    });
+  document.getElementById('cerrarVisor')?.addEventListener('click', cerrarVisor);
+  document.getElementById('anteriorFoto')?.addEventListener('click', fotoAnterior);
+  document.getElementById('siguienteFoto')?.addEventListener('click', fotoSiguiente);
+  document.getElementById('visorImagen')?.addEventListener('click', function(e) {
+    if (e.target === this) cerrarVisor();
+  });
 });
 
 function mostrarSeccion(idSeccion) {
@@ -591,43 +646,53 @@ function cerrarModal(event, idModal) {
   }
 }
 
-let archivoImagen = null;
+let archivosImagenes = [];
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
-  const archivo = e.target.files[0];
+  archivosImagenes = Array.from(e.target.files);
   const vistaPrevia = document.getElementById('vistaPrevia');
-  const imagenPrevia = document.getElementById('imagenPrevia');
+  const contenedor = document.getElementById('contenedorFotosPrevia');
   const mensajeFoto = document.getElementById('mensajeFoto');
   
   mensajeFoto.style.display = 'none';
+  contenedor.innerHTML = '';
   
-  if (!archivo) return;
+  if (archivosImagenes.length === 0) return;
   
-  if (!archivo.type.startsWith('image/')) {
-    mensajeFoto.textContent = '⚠️ El archivo debe ser una imagen';
-    mensajeFoto.style.display = 'block';
-    return;
+  for (const archivo of archivosImagenes) {
+    if (!archivo.type.startsWith('image/')) {
+      mensajeFoto.textContent = '⚠️ Solo selecciona archivos de imagen';
+      mensajeFoto.style.display = 'block';
+      archivosImagenes = [];
+      return;
+    }
+    if (archivo.size > 5 * 1024 * 1024) {
+      mensajeFoto.textContent = '⚠️ Una imagen pesa más de 5 MB';
+      mensajeFoto.style.display = 'block';
+      archivosImagenes = [];
+      return;
+    }
+    
+    const lector = new FileReader();
+    lector.onload = function(e) {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.maxWidth = '100px';
+      img.style.maxHeight = '100px';
+      img.style.borderRadius = '4px';
+      contenedor.appendChild(img);
+    };
+    lector.readAsDataURL(archivo);
   }
   
-  if (archivo.size > 5 * 1024 * 1024) {
-    mensajeFoto.textContent = '⚠️ La imagen es muy pesada (máximo 5 MB)';
-    mensajeFoto.style.display = 'block';
-    return;
-  }
-
-  archivoImagen = archivo;
-  const lector = new FileReader();
-  lector.onload = function(e) {
-    imagenPrevia.src = e.target.result;
-    vistaPrevia.style.display = 'block';
-  };
-  lector.readAsDataURL(archivo);
+  vistaPrevia.style.display = 'block';
 });
 
-function quitarFoto() {
-  archivoImagen = null;
+function quitarFotos() {
+  archivosImagenes = [];
   document.getElementById('fotoProducto').value = '';
   document.getElementById('vistaPrevia').style.display = 'none';
+  document.getElementById('contenedorFotosPrevia').innerHTML = '';
 }
 
 let carrito = [];
@@ -774,16 +839,19 @@ async function publicar() {
     return;
   }
 
-  let urlFoto = '';
+  let urlsFotos = [];
   
-  if (archivoImagen) {
+  if (archivosImagenes.length > 0) {
     try {
-      const rutaRef = storage.ref(`productos/${Date.now()}_${archivoImagen.name}`);
-      const snapshot = await rutaRef.put(archivoImagen);
-      urlFoto = await snapshot.ref.getDownloadURL();
+      for (const archivo of archivosImagenes) {
+        const rutaRef = storage.ref(`productos/${Date.now()}_${archivo.name}`);
+        const snapshot = await rutaRef.put(archivo);
+        const url = await snapshot.ref.getDownloadURL();
+        urlsFotos.push(url);
+      }
     } catch (error) {
       console.error(error);
-      alert('⚠️ No se pudo subir la imagen. Se publicará sin foto.');
+      alert('⚠️ No se pudieron subir algunas imágenes.');
     }
   }
 
@@ -793,7 +861,7 @@ async function publicar() {
       vendedor,
       precio,
       descripcion,
-      urlFoto,
+      fotos: urlsFotos,
       stock: existencias,
       vendidos: 0,
       fecha: firebase.firestore.FieldValue.serverTimestamp()
@@ -805,7 +873,7 @@ async function publicar() {
     document.getElementById('precioProducto').value = '';
     document.getElementById('descripcionProducto').value = '';
     document.getElementById('existenciasProducto').value = '';
-    quitarFoto();
+    quitarFotos();
     mostrarSeccion('seccionTodos');
     cargarProductos();
   } catch (error) {
@@ -831,6 +899,11 @@ async function cargarProductos() {
       const p = doc.data();
       const id = doc.id;
 
+      const fotos = p.fotos && Array.isArray(p.fotos) && p.fotos.length > 0 
+        ? p.fotos 
+        : (p.urlFoto ? [p.urlFoto] : []);
+      const primeraFoto = fotos[0] || '';
+
       let stockHTML = '';
       let botonHTML = '';
 
@@ -844,8 +917,11 @@ async function cargarProductos() {
 
       grid.innerHTML += `
       <div class="tarjeta producto-firebase">
-        <div class="imagen" style="${p.urlFoto ? `background-image:url('${p.urlFoto}')` : ''}">
-          ${!p.urlFoto ? '📦' : ''}
+        <div class="imagen" 
+             style="${primeraFoto ? `background-image:url('${primeraFoto}'); background-size:cover; background-position:center;` : ''}"
+             onclick='${fotos.length > 0 ? `abrirVisor(${JSON.stringify(fotos).replace(/'/g, "\\'")})` : ''}'>
+          ${!primeraFoto ? '📦' : ''}
+          ${fotos.length > 1 ? `<span class="contador-fotos">📷 ×${fotos.length}</span>` : ''}
         </div>
         <div class="info">
           <h3>${p.nombre}</h3>
@@ -917,24 +993,5 @@ document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
-  }
-}
 
-async function eliminarProducto(id) {
-  if(!confirm('⚠️ ¿Eliminar este producto? No se puede deshacer.')) return;
-  try {
-    await db.collection('productos').doc(id).delete();
-    alert('✅ Producto eliminado');
-    cargarListaAdmin();
-    cargarProductos();
-  } catch(error) {
-    alert('❌ Error al eliminar: ' + error.message);
-  }
-}
-
-// === INICIO ===
-document.addEventListener('DOMContentLoaded', cargarProductos);
-</script>
-</body>
-</html>
 
