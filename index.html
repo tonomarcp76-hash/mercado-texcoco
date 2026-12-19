@@ -162,13 +162,6 @@ font-size: 0.9rem;
 margin-bottom: 0.4rem;
 }
 
-.poco-stock {
-color: #f39c12;
-font-weight: bold;
-font-size: 0.85rem;
-margin-bottom: 0.4rem;
-}
-
 .agotado {
 color: #dc3545;
 font-weight: bold;
@@ -353,7 +346,6 @@ border-left: 4px solid #d35400;
 margin: 1rem 0;
 }
 
-/* === VISOR DE IMÁGENES AMPLIADAS === */
 #visor-imagen {
 display: none;
 position: fixed;
@@ -376,7 +368,6 @@ color: white;
 font-size: 40px;
 font-weight: bold;
 cursor: pointer;
-transition: color 0.2s;
 }
 
 #visor-imagen .cerrar-visor:hover { color: #00ffcc; }
@@ -386,13 +377,11 @@ max-width: 90%;
 max-height: 85vh;
 border-radius: 4px;
 box-shadow: 0 0 30px rgba(0,0,0,0.5);
-object-fit: contain;
 }
 </style>
 </head>
 <body>
 
-<!-- === VISOR DE IMÁGENES AMPLIADAS === -->
 <div id="visor-imagen">
     <span class="cerrar-visor">&times;</span>
     <img id="imagen-ampliada" src="" alt="Imagen ampliada">
@@ -481,7 +470,6 @@ Total: $0.00 MXN
 </div>
 <button class="btn" style="margin-top:1rem; display:none;" id="btnVaciarCarrito" onclick="vaciarCarrito()">🗑️ Vaciar Carrito</button>
 
-<!-- === SECCIÓN DE PAGO === -->
 <div id="seccionPago" style="display:none; margin-top:1.5rem; padding-top:1rem; border-top:1px solid #eee;">
   <h3 style="color:#d35400; margin-bottom:1rem;">💳 Método de Pago</h3>
   
@@ -500,18 +488,16 @@ Total: $0.00 MXN
     </label>
   </div>
 
-  <!-- Datos para Transferencia -->
   <div id="datosTransferencia" class="datos-banco">
-    <p style="margin-bottom:0.5rem;"><strong>🏦 Banco Azteca</strong></p>
-    <p style="margin-bottom:0.5rem;"><strong>Número de cuenta:</strong> 127180013098600503</p>
-    <p style="margin-bottom:0.5rem;"><strong>Beneficiario:</strong> Marco Morales</p>
-    <p style="font-size:0.9rem; color:#666;">💡 Realiza la transferencia y envía el comprobante por WhatsApp para confirmar tu pedido.</p>
+    <p><strong>🏦 Banco Azteca</strong></p>
+    <p><strong>Número de cuenta:</strong> 127180013098600503</p>
+    <p><strong>Beneficiario:</strong> Marco Morales</p>
+    <p style="font-size:0.9rem; color:#666;">Realiza la transferencia y envía el comprobante por WhatsApp.</p>
   </div>
 
-  <!-- Formulario para Tarjeta -->
-  <div id="datosTarjeta" style="display:none; background:#f0f8ff; padding:1rem; border-radius:8px; border-left:4px solid #3498db; margin-bottom:1rem;">
-    <p style="color:#2c3e50; font-size:0.95rem;">🔒 <strong>Pago seguro por WhatsApp</strong></p>
-    <p style="font-size:0.9rem; color:#666;">Por tu seguridad, los datos de tu tarjeta se comparten directamente contigo por WhatsApp. Te enviaremos el enlace seguro de pago.</p>
+  <div id="datosTarjeta" style="display:none; background:#f0f8ff; padding:1rem; border-radius:8px; border-left:4px solid #3498db;">
+    <p style="color:#2c3e50; font-size:0.95rem;">🔒 Pago seguro</p>
+    <p style="font-size:0.9rem; color:#666;">Te enviaremos el enlace de pago por WhatsApp.</p>
   </div>
 
   <button class="btn btn-verde" style="width:100%; font-size:1rem; margin-top:0.5rem;" onclick="procesarPago()">✅ Confirmar Pedido</button>
@@ -524,10 +510,9 @@ Total: $0.00 MXN
 <h2>📇 Contacto</h2>
 <div>
 <p><strong>👤 Nombre:</strong> Ing. Marco Morales</p>
-<p><strong>📱 WhatsApp:</strong> <a href="https://wa.me/525577488603" target="_blank" style="color: #27ae60; text-decoration: none;">55 7748 8603</a></p>
+<p><strong>📱 WhatsApp:</strong> <a href="https://wa.me/525577488603" target="_blank" style="color: #27ae60;">55 7748 8603</a></p>
 <p><strong>✉️ Correo:</strong> tonomarcp76@gmail.com</p>
 </div>
-<p style="text-align:center; margin-top:1.5rem; font-size:0.9rem; color:#777;">¡Contáctame para cualquier duda o apoyo!</p>
 </div>
 </div>
 
@@ -550,238 +535,17 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const CLAVE_ADMIN = "admin123";
 
-// === VISOR DE IMÁGENES AMPLIADAS ===
-document.addEventListener('DOMContentLoaded', function() {
-    const visor = document.getElementById('
-;
-background: #d35400;
-color: white;
-padding: 0.6rem 1rem;
-border-radius: 6px;
-text-decoration: none;
-font-weight: 600;
-transition: background 0.3s ease;
-border: none;
-cursor: pointer;
-font-size: 0.9rem;
-width: 100%;
-}
-
-.btn:disabled {
-background: #ccc;
-cursor: not-allowed;
-opacity: 0.6;
-}
-
-.btn:hover:not(:disabled) { background: #b03a00; }
-.btn-verde { background: #27ae60; }
-.btn-verde:hover { background: #1e8449; }
-.btn-rojo { background: #e74c3c; padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
-.btn-rojo:hover { background: #c0392b; }
-
-footer {
-background: #d35400;
-color: white;
-text-align: center;
-padding: 2rem;
-margin-top: 4rem;
-}
-
-footer p { margin-bottom: 0.5rem; opacity: 0.9; }
-
-textarea, input {
-width: 100%;
-padding: 1rem;
-border: 1px solid #ddd;
-border-radius: 10px;
-margin: 0.6rem 0;
-font-size: 1rem;
-}
-
-label {
-display: block;
-margin-top: 1.1rem;
-font-weight: 600;
-color: #d35400;
-}
-
-.modal-fondo {
-display: none;
-position: fixed;
-top: 0;
-left: 0;
-width: 100%;
-height: 100%;
-background: rgba(0,0,0,0.5);
-z-index: 200;
-align-items: center;
-justify-content: center;
-}
-
-.modal-contenido {
-background: white;
-padding: 2rem;
-border-radius: 14px;
-max-width: 500px;
-width: 90%;
-max-height: 85vh;
-overflow-y: auto;
-position: relative;
-}
-
-.modal-cerrar {
-position: absolute;
-top: 1rem;
-right: 1.5rem;
-font-size: 1.5rem;
-cursor: pointer;
-color: #999;
-}
-
-.modal-cerrar:hover { color: #333; }
-
-.item-carrito {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 0.8rem 0;
-border-bottom: 1px solid #eee;
-}
-
-.carrito-total {
-text-align: right;
-font-size: 1.2rem;
-font-weight: bold;
-color: #27ae60;
-margin-top: 1rem;
-}
-
-.item-admin {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 14px;
-border-bottom: 1px solid #eee;
-gap: 12px;
-}
-
-.item-admin:hover { background: #f9f9f9; }
-
-.btn-borrar {
-background: #e74c3c;
-color: white;
-border: none;
-padding: 7px 14px;
-border-radius: 6px;
-cursor: pointer;
-font-size: 0.9rem;
-white-space: nowrap;
-}
-
-.btn-borrar:hover { background: #c0392b; }
-
-.vista-previa {
-margin: 15px 0;
-padding: 15px;
-border: 2px dashed #d35400;
-border-radius: 10px;
-text-align: center;
-}
-
-.vista-previa img {
-max-width: 100%;
-max-height: 250px;
-border-radius: 8px;
-}
-
-.metodo-pago {
-display: flex;
-flex-direction: column;
-gap: 0.8rem;
-margin: 1rem 0;
-}
-
-.metodo-pago label {
-cursor: pointer;
-padding: 0.7rem;
-border: 1px solid #ddd;
-border-radius: 8px;
-margin: 0;
-display: flex;
-align-items: center;
-gap: 0.5rem;
-}
-
-.metodo-pago label:hover { border-color: #d35400; }
-
-.datos-banco {
-background: #fff8f0;
-padding: 1rem;
-border-radius: 8px;
-border-left: 4px solid #d35400;
-margin: 1rem 0;
-}
-
-/* === VISOR DE IMÁGENES AMPLIADAS === */
-#visor-imagen {
-display: none;
-position: fixed;
-top: 0;
-left: 0;
-width: 100%;
-height: 100%;
-background: rgba(0,0,0,0.85);
-z-index: 9999;
-justify-content: center;
-align-items: center;
-cursor: pointer;
-}
-
-#visor-imagen .cerrar-visor {
-position: absolute;
-top: 20px;
-right: 30px;
-color: white;
-font-size: 40px;
-font-weight: bold;
-cursor: pointer;
-transition: color 0.2s;
-}
-
-#visor-imagen .cerrar-visor:hover { color: #00ffcc; }
-
-#imagen-ampliada {
-max-width: 90%;
-max-height: 85vh;
-border-radius: 4px;
-box-shadow: 0 0 30px rgba(0,0,0,0.5);
-object-fit: contain;
-}
-</style>
-</head>
-<body>
-
-<!-- === VISOR DE IMÁGENES AMPLIADAS === -->
-<div id="visor-imagen">
-    <span class="cerrar-visor">&times;</span>
-    <img id="imagen-ampliada" src="" alt="Imagen ampliada">
-</div>
-
-<script>
-// === VISOR DE IMÁGENES AMPLIADAS ===
 document.addEventListener('DOMContentLoaded', function() {
     const visor = document.getElementById('visor-imagen');
     const imagenAmpliada = document.getElementById('imagen-ampliada');
-    const cerrarVisor = visor.querySelector('.cerrar-visor');
+    const cerrarVisor = document.querySelector('.cerrar-visor');
 
-    // Delegar clic al contenedor de productos
     document.getElementById('gridProductos').addEventListener('click', function(e) {
         const tarjeta = e.target.closest('.tarjeta');
         if (tarjeta) {
             const fondo = tarjeta.querySelector('.imagen');
             const estilo = window.getComputedStyle(fondo);
             const bgImage = estilo.backgroundImage;
-            
             if (bgImage && bgImage !== 'none') {
                 const url = bgImage.replace(/url\(["']?/, '').replace(/["']?\)$/, '');
                 imagenAmpliada.src = url;
@@ -791,7 +555,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Cerrar al hacer clic fuera de la imagen o en la X
     visor.addEventListener('click', function(e) {
         if (e.target === visor || e.target === cerrarVisor) {
             visor.style.display = 'none';
@@ -800,26 +563,12 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-const firebaseConfig = {
-  apiKey: "AIzaSyA8jXAYAPMtzeuzkmLaBekedUJY3ZPOjs",
-  authDomain: "mercado-texcoco.firebaseapp.com",
-  projectId: "mercado-texcoco",
-  storageBucket: "mercado-texcoco.firebasestorage.app",
-  messagingSenderId: "57683168586",
-  appId: "1:57683168586:web:72c01e8284350674a3c5b3"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const storage = firebase.storage();
-const CLAVE_ADMIN = "admin123";
-
-// === NAVEGACIÓN ===
 function mostrarSeccion(idSeccion) {
   document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
   document.getElementById(idSeccion).classList.add('activa');
 }
 
+function abrirContacto()
 function abrirContacto() {
   document.getElementById('modalContacto').style.display = 'flex';
 }
@@ -834,7 +583,6 @@ function cerrarModal(event, idModal) {
   }
 }
 
-// === SUBIDA DE IMÁGENES ===
 let archivoImagen = null;
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
@@ -842,16 +590,19 @@ document.getElementById('fotoProducto').addEventListener('change', function(e) {
   const vistaPrevia = document.getElementById('vistaPrevia');
   const imagenPrevia = document.getElementById('imagenPrevia');
   const mensajeFoto = document.getElementById('mensajeFoto');
+  
   mensajeFoto.style.display = 'none';
-
+  
   if (!archivo) return;
+  
   if (!archivo.type.startsWith('image/')) {
-    mensajeFoto.textContent = '⚠️ El archivo no es una imagen';
+    mensajeFoto.textContent = '⚠️ El archivo debe ser una imagen';
     mensajeFoto.style.display = 'block';
     return;
   }
+  
   if (archivo.size > 5 * 1024 * 1024) {
-    mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 5MB';
+    mensajeFoto.textContent = '⚠️ La imagen es muy pesada (máximo 5 MB)';
     mensajeFoto.style.display = 'block';
     return;
   }
@@ -869,10 +620,8 @@ function quitarFoto() {
   archivoImagen = null;
   document.getElementById('fotoProducto').value = '';
   document.getElementById('vistaPrevia').style.display = 'none';
-  document.getElementById('mensajeFoto').style.display = 'none';
 }
 
-// === CARRITO ===
 let carrito = [];
 
 function actualizarContadorCarrito() {
@@ -880,18 +629,9 @@ function actualizarContadorCarrito() {
 }
 
 function agregarAlCarrito(id, nombre, precio) {
-    const productoRef = db.collection('productos').doc(id);
-    productoRef.get().then(doc => {
-      if (!doc.exists) return;
-      const producto = doc.data();
-      if (!producto.stock || producto.stock <= 0) {
-        alert('❌ Este producto está agotado');
-        return;
-      }
-      carrito.push({ id, nombre, precio });
-      actualizarContadorCarrito();
-      alert(`✅ "${nombre}" agregado al carrito`);
-    }).catch(err => console.error(err));
+  carrito.push({ id, nombre, precio });
+  actualizarContadorCarrito();
+  alert(`✅ "${nombre}" agregado al carrito`);
 }
 
 function eliminarDelCarrito(indice) {
@@ -901,7 +641,7 @@ function eliminarDelCarrito(indice) {
 }
 
 function vaciarCarrito() {
-  if(confirm('¿Vaciar todo el carrito?')) {
+  if (confirm('¿Vaciar todo el carrito?')) {
     carrito = [];
     actualizarContadorCarrito();
     mostrarCarrito();
@@ -910,13 +650,13 @@ function vaciarCarrito() {
 
 function mostrarCarrito() {
   const contenido = document.getElementById('contenidoCarrito');
-  const totalDiv = document.getElementById('totalCarrito');
+  const totalCarrito = document.getElementById('totalCarrito');
   const btnVaciar = document.getElementById('btnVaciarCarrito');
   const seccionPago = document.getElementById('seccionPago');
   
-  if(carrito.length === 0) {
+  if (carrito.length === 0) {
     contenido.innerHTML = '<p style="text-align:center; color:#999; padding:2rem;">Tu carrito está vacío</p>';
-    totalDiv.style.display = 'none';
+    totalCarrito.style.display = 'none';
     btnVaciar.style.display = 'none';
     seccionPago.style.display = 'none';
     return;
@@ -926,18 +666,20 @@ function mostrarCarrito() {
   let html = '';
   carrito.forEach((item, indice) => {
     total += item.precio;
-    html += `<div class="item-carrito">
-      <div>
-        <strong>${item.nombre}</strong><br>
-        $${item.precio.toLocaleString()} MXN
+    html += `
+      <div class="item-carrito">
+        <div>
+          <strong>${item.nombre}</strong><br>
+          $${item.precio.toFixed(2)} MXN
+        </div>
+        <button class="btn btn-rojo" onclick="eliminarDelCarrito(${indice})">❌ Quitar</button>
       </div>
-      <button class="btn btn-rojo" onclick="eliminarDelCarrito(${indice})">❌ Quitar</button>
-    </div>`;
+    `;
   });
   
   contenido.innerHTML = html;
-  totalDiv.innerHTML = `Total: $${total.toLocaleString()} MXN`;
-  totalDiv.style.display = 'block';
+  totalCarrito.innerHTML = `Total: $${total.toFixed(2)} MXN`;
+  totalCarrito.style.display = 'block';
   btnVaciar.style.display = 'block';
   seccionPago.style.display = 'block';
 }
@@ -951,136 +693,90 @@ function cerrarCarrito() {
   document.getElementById('modalCarrito').style.display = 'none';
 }
 
-// === DESCONTAR EXISTENCIAS ===
-async function descontarExistencias(idProducto, cantidad = 1) {
-  const refProducto = db.collection('productos').doc(idProducto);
-  try {
-    await refProducto.update({
-      stock: firebase.firestore.FieldValue.increment(-cantidad),
-      vendidos: firebase.firestore.FieldValue.increment(cantidad)
-    });
-    console.log('✅ Inventario actualizado');
-  } catch (error) {
-    console.error('❌ Error al actualizar inventario:', error);
-  }
-}
-
-// === PAGO ===
 function mostrarDatosPago() {
-  const metodoSeleccionado = document.querySelector('input[name="metodoPago"]:checked').value;
-  const datosTransferencia = document.getElementById('datosTransferencia');
-  const datosTarjeta = document.getElementById('datosTarjeta');
-  
-  datosTransferencia.style.display = metodoSeleccionado === 'transferencia' ? 'block' : 'none';
-  datosTarjeta.style.display = metodoSeleccionado === 'tarjeta' ? 'block' : 'none';
+  const metodo = document.querySelector('input[name="metodoPago"]:checked').value;
+  document.getElementById('datosTransferencia').style.display = metodo === 'transferencia' ? 'block' : 'none';
+  document.getElementById('datosTarjeta').style.display = metodo === 'tarjeta' ? 'block' : 'none';
 }
 
 async function procesarPago() {
-  if(carrito.length === 0) {
+  if (carrito.length === 0) {
     alert('🛒 Tu carrito está vacío');
     return;
   }
 
-  const metodoSeleccionado = document.querySelector('input[name="metodoPago"]:checked').value;
-  let total = carrito.reduce((suma, item) => suma + item.precio, 0);
+  const metodo = document.querySelector('input[name="metodoPago"]:checked').value;
+  const total = carrito.reduce((sum, item) => sum + item.precio, 0);
   
-  let mensaje = '¡Hola! Quiero hacer un pedido:%0A%0A';
-  mensaje += '📋 MI PEDIDO:%0A';
+  let mensaje = '¡Hola! Quiero hacer un pedido:%0A%0A📋 MI PEDIDO:%0A';
   carrito.forEach(item => {
-    mensaje += `- ${item.nombre}: $${item.precio.toLocaleString()} MXN%0A`;
+    mensaje += `- ${item.nombre}: $${item.precio.toFixed(2)} MXN%0A`;
   });
-  mensaje += `%0A💰 TOTAL: $${total.toLocaleString()} MXN%0A`;
-  mensaje += `💳 Método de pago: ${metodoSeleccionado === 'transferencia' ? 'Transferencia Bancaria' : metodoSeleccionado === 'tarjeta' ? 'Tarjeta de Crédito/Débito' : 'Por WhatsApp'}%0A%0A`;
+  mensaje += `%0A💰 TOTAL: $${total.toFixed(2)} MXN%0A`;
+  mensaje += `💳 Método de pago: ${metodo === 'transferencia' ? 'Transferencia Bancaria' : metodo === 'tarjeta' ? 'Tarjeta' : 'WhatsApp'}%0A%0A`;
   
-  if(metodoSeleccionado === 'transferencia') {
-    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n🏦 DATOS PARA LA TRANSFERENCIA:\nBanco Azteca\nNúmero de cuenta: 127180013098600503\nBeneficiario: Marco Morales\n\nDespués de realizarla, envía el comprobante por WhatsApp. ¡Gracias!`);
-    
-    for (const item of carrito) {
-      await descontarExistencias(item.id, 1);
-    }
-    
-    carrito = [];
-    actualizarContadorCarrito();
-    cerrarCarrito();
-    cargarProductos();
-    
-  } else if(metodoSeleccionado === 'tarjeta') {
-    alert(`💰 El total a pagar es: $${total.toLocaleString()} MXN\n\n✅ Se abrirá Mercado Pago para completar tu pago. ¡Gracias!`);
-    
-    for (const item of carrito) {
-      await descontarExistencias(item.id, 1);
-    }
-    
-    window.open("https://link.mercadopago.com.mx/mercadotexcoco", "_blank");
-    
-    carrito = [];
-    actualizarContadorCarrito();
-    cerrarCarrito();
-    cargarProductos();
-    
+  if (metodo === 'whatsapp') {
+    mensaje += 'Por favor envíame información para pagar y coordinar la entrega. ¡Gracias!';
+    window.open(`https://wa.me/525577488603?text=${encodeURIComponent(mensaje)}`, '_blank');
+  } else if (metodo === 'transferencia') {
+    mensaje += 'Ya realicé la transferencia, te envío el comprobante. ¡Gracias!';
+    alert('✅ Gracias por tu compra! Realiza la transferencia y envía el comprobante por WhatsApp.');
+    window.open(`https://wa.me/525577488603?text=${encodeURIComponent(mensaje)}`, '_blank');
   } else {
-    mensaje += '✅ Tengo algunas dudas y quiero coordinar mi compra.';
-    
-    const numeroWhatsApp = '525577488603';
-    const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
-    window.open(url, '_blank');
-    
-    for (const item of carrito) {
-      await descontarExistencias(item.id, 1);
-    }
-    
-    carrito = [];
-    actualizarContadorCarrito();
-    cerrarCarrito();
-    cargarProductos();
-    alert('✅ ¡Gracias! Te estamos redirigiendo a WhatsApp.');
+    alert('✅ Te contactaremos pronto para completar el pago. ¡Gracias por tu compra!');
   }
+
+  carrito = [];
+  actualizarContadorCarrito();
+  cerrarCarrito();
 }
 
-// === BUSCADOR ===
 document.getElementById('buscar').addEventListener('input', function() {
   const texto = this.value.toLowerCase().trim();
   const tarjetas = document.querySelectorAll('.producto-firebase');
   let hayCoincidencias = false;
 
   tarjetas.forEach(tarjeta => {
-    const coincide = texto === '' || tarjeta.textContent.toLowerCase().includes(texto);
+    const textoTarjeta = tarjeta.textContent.toLowerCase();
+    const coincide = texto === '' || textoTarjeta.includes(texto);
     tarjeta.style.display = coincide ? 'block' : 'none';
-    if(coincide) hayCoincidencias = true;
+    if (coincide) hayCoincidencias = true;
   });
 
-  let mensajeViejo = document.getElementById('sin-resultados');
-  if(texto !== '' && !hayCoincidencias) {
-    if(!mensajeViejo) {
+  let mensajeViejo = document.getElementById('sinResultados');
+  if (texto !== '' && !hayCoincidencias) {
+    if (!mensajeViejo) {
       document.getElementById('gridProductos').insertAdjacentHTML('beforeend', 
-        '<p id="sin-resultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
+        '<p id="sinResultados" style="grid-column:1/-1; text-align:center; padding:2rem; color:#888;">🔍 No se encontraron productos</p>');
     }
   } else {
-    if(mensajeViejo) mensajeViejo.remove();
+    mensajeViejo?.remove();
   }
 });
 
-// === PUBLICAR PRODUCTO ===
 async function publicar() {
   const nombre = document.getElementById('nombreProducto').value.trim();
   const vendedor = document.getElementById('vendedorProducto').value.trim();
   const precio = parseFloat(document.getElementById('precioProducto').value);
   const descripcion = document.getElementById('descripcionProducto').value.trim();
   const existencias = parseInt(document.getElementById('existenciasProducto').value);
-  const foto = archivoImagen;
 
-  if(!nombre || !vendedor || !precio || isNaN(existencias)) {
-    alert('⚠️ Completa nombre, vendedor, precio y existencias');
+  if (!nombre || !vendedor || !precio || isNaN(existencias)) {
+    alert('⚠️ Completa todos los campos obligatorios');
     return;
   }
 
   let urlFoto = '';
   
-  if(foto) {
-    const nombreArchivo = Date.now() + '_' + foto.name;
-    const rutaRef = storage.ref('productos/' + nombreArchivo);
-    const snapshot = await rutaRef.put(foto);
-    urlFoto = await snapshot.ref.getDownloadURL();
+  if (archivoImagen) {
+    try {
+      const rutaRef = storage.ref(`productos/${Date.now()}_${archivoImagen.name}`);
+      const snapshot = await rutaRef.put(archivoImagen);
+      urlFoto = await snapshot.ref.getDownloadURL();
+    } catch (error) {
+      console.error(error);
+      alert('⚠️ No se pudo subir la imagen. Se publicará sin foto.');
+    }
   }
 
   try {
@@ -1104,13 +800,12 @@ async function publicar() {
     quitarFoto();
     mostrarSeccion('seccionTodos');
     cargarProductos();
-  } catch(error) {
+  } catch (error) {
     console.error(error);
     alert('❌ Error al publicar: ' + error.message);
   }
 }
 
-// === CARGAR PRODUCTOS ===
 async function cargarProductos() {
   const grid = document.getElementById('gridProductos');
   grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:2rem; color:#666;">Cargando productos...</p>';
@@ -1118,7 +813,7 @@ async function cargarProductos() {
   try {
     const snapshot = await db.collection('productos').orderBy('fecha', 'desc').get();
 
-    if(snapshot.empty) {
+    if (snapshot.empty) {
       grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:3rem; color:#888;">📭 Todavía no hay productos publicados. ¡Sé el primero en publicar!</p>';
       return;
     }
@@ -1147,7 +842,7 @@ async function cargarProductos() {
         <div class="info">
           <h3>${p.nombre}</h3>
           <p class="vendedor">👤 ${p.vendedor}</p>
-          <p class="precio">$${p.precio.toLocaleString()} MXN</p>
+          <p class="precio">$${p.precio.toLocaleString('es-MX')} MXN</p>
           <p class="descripcion">${p.descripcion || 'Sin descripción'}</p>
           ${stockHTML}
           ${botonHTML}
@@ -1155,16 +850,15 @@ async function cargarProductos() {
         </div>
       </div>`;
     });
-  } catch(error) {
+  } catch (error) {
     console.error(error);
-    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:red;">❌ Error: ${error.message}</p>`;
+    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:2rem; color:red;">❌ Error al cargar productos: ${error.message}</p>`;
   }
 }
-    
-// === ADMINISTRADOR ===
+
 function entrarAdmin() {
   const clave = document.getElementById('claveAdmin').value;
-  if(clave === CLAVE_ADMIN) {
+  if (clave === CLAVE_ADMIN) {
     document.getElementById('panelAdmin').style.display = 'block';
     cargarListaAdmin();
   } else {
@@ -1178,7 +872,7 @@ async function cargarListaAdmin() {
 
   try {
     const snapshot = await db.collection('productos').orderBy('fecha', 'desc').get();
-    if(snapshot.empty) {
+    if (snapshot.empty) {
       lista.innerHTML = '<p style="text-align:center; color:#888;">No hay productos publicados aún</p>';
       return;
     }
@@ -1189,32 +883,30 @@ async function cargarListaAdmin() {
       <div class="item-admin">
         <div>
           <strong>${p.nombre}</strong><br>
-          <small>👤 ${p.vendedor} — $${p.precio.toLocaleString()} MXN | 📦 Stock: ${p.stock || 0} | Vendidos: ${p.vendidos || 0}</small>
+          <small>👤 ${p.vendedor} — $${p.precio.toLocaleString('es-MX')} MXN | 📦 Stock: ${p.stock || 0} | Vendidos: ${p.vendidos || 0}</small>
         </div>
-        <button class="btn btn-borrar" onclick="eliminarProducto('${doc.id}')">🗑️ Eliminar</button>
+        <button class="btn btn-rojo" onclick="eliminarProducto('${doc.id}')">🗑️ Eliminar</button>
       </div>`;
     });
-  } catch(error) {
-    lista.innerHTML = '<p style="text-align:center; color:red;">❌ Error al cargar</p>';
+  } catch (error) {
+    lista.innerHTML = '<p style="text-align:center; color:red;">❌ Error al cargar productos</p>';
   }
 }
 
 async function eliminarProducto(id) {
-  if(!confirm('⚠️ ¿Eliminar este producto? No se puede deshacer.')) return;
+  if (!confirm('⚠️ ¿Eliminar este producto? Esta acción no se puede deshacer.')) return;
   try {
     await db.collection('productos').doc(id).delete();
     alert('✅ Producto eliminado');
     cargarListaAdmin();
     cargarProductos();
-  } catch(error) {
+  } catch (error) {
     alert('❌ Error al eliminar: ' + error.message);
   }
 }
 
-// === INICIO ===
 document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
-
 
