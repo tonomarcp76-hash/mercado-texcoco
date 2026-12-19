@@ -430,12 +430,12 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 <input type="number" id="existenciasProducto" min="1" value="1" placeholder="Ej: 10">
 <label>Descripción:</label>
 <textarea id="descripcionProducto" placeholder="Describe el producto, estado, ubicación..." style="min-height:100px;"></textarea>
-<label>📸 Foto del producto:</label>
-<input type="file" id="fotoProducto" accept="image/*" style="border:none; padding:0;">
+<label>📸 Fotos del producto (puedes seleccionar varias):</label>
+<input type="file" id="fotoProducto" accept="image/*" multiple style="border:none; padding:0;">
 <div class="vista-previa" id="vistaPrevia" style="display:none;">
-<p style="color:#d35400; font-weight:bold;">✅ Foto seleccionada:</p>
-<img id="imagenPrevia">
-<button type="button" onclick="quitarFoto()" class="btn btn-rojo" style="margin-top:10px;">❌ Quitar foto</button>
+<p style="color:#d35400; font-weight:bold;">✅ Fotos seleccionadas:</p>
+<div id="contenedorFotosPrevia" style="display:flex; gap:10px; flex-wrap:wrap; margin:10px 0;"></div>
+<button type="button" onclick="quitarFotos()" class="btn btn-rojo" style="margin-top:10px;">❌ Quitar todas las fotos</button>
 </div>
 <p id="mensajeFoto" style="color:#e74c3c; margin-top:8px; display:none;"></p>
 <button class="btn btn-verde" style="width:100%; font-size:1.05rem; margin-top:1rem;" onclick="publicar()">📢 Publicar Producto</button>
@@ -573,6 +573,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function mostrarSeccion(idSeccion) {
+function mostrarSeccion(idSeccion) {
   document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
   document.getElementById(idSeccion).classList.add('activa');
 }
@@ -591,41 +592,54 @@ function cerrarModal(event, idModal) {
   }
 }
 
-let archivoImagen = null;
+let archivosImagenes = [];
 
 document.getElementById('fotoProducto').addEventListener('change', function(e) {
-  const archivo = e.target.files[0];
+  const archivos = e.target.files;
   const vistaPrevia = document.getElementById('vistaPrevia');
-  const imagenPrevia = document.getElementById('imagenPrevia');
+  const contenedorPrevia = document.getElementById('contenedorFotosPrevia');
   const mensajeFoto = document.getElementById('mensajeFoto');
   
   mensajeFoto.style.display = 'none';
+  contenedorPrevia.innerHTML = '';
+  archivosImagenes = [];
   
-  if (!archivo) return;
-  
-  if (!archivo.type.startsWith('image/')) {
-    mensajeFoto.textContent = '⚠️ El archivo debe ser una imagen';
-    mensajeFoto.style.display = 'block';
-    return;
+  for(let i = 0; i < archivos.length; i++){
+    const archivo = archivos[i];
+    
+    if (!archivo.type.startsWith('image/')) {
+      mensajeFoto.textContent = '⚠️ Uno de los archivos no es imagen';
+      mensajeFoto.style.display = 'block';
+      return;
+    }
+    
+    if (archivo.size > 5 * 1024 * 1024) {
+      mensajeFoto.textContent = '⚠️ Una imagen supera los 5 MB';
+      mensajeFoto.style.display = 'block';
+      return;
+    }
+    
+    archivosImagenes.push(archivo);
+    const lector = new FileReader();
+    lector.onload = function(e) {
+      const miniatura = document.createElement('img');
+      miniatura.src = e.target.result;
+      miniatura.style.width = '80px';
+      miniatura.style.height = '80px';
+      miniatura.style.objectFit = 'cover';
+      miniatura.style.borderRadius = '8px';
+      contenedorPrevia.appendChild(miniatura);
+    };
+    lector.readAsDataURL(archivo);
   }
   
-  if (archivo.size > 5 * 1024 * 1024) {
-    mensajeFoto.textContent = '⚠️ La imagen es muy pesada (máximo 5 MB)';
-    mensajeFoto.style.display = 'block';
-    return;
-  }
-
-  archivoImagen = archivo;
-  const lector = new FileReader();
-  lector.onload = function(e) {
-    imagenPrevia.src = e.target.result;
+  if(archivosImagenes.length > 0){
     vistaPrevia.style.display = 'block';
-  };
-  lector.readAsDataURL(archivo);
+  }
 });
 
-function quitarFoto() {
-  archivoImagen = null;
+function quitarFotos() {
+  archivosImagenes = [];
   document.getElementById('fotoProducto').value = '';
   document.getElementById('vistaPrevia').style.display = 'none';
 }
@@ -774,16 +788,16 @@ async function publicar() {
     return;
   }
 
-  let urlFoto = '';
+  let fotos = [];
   
-  if (archivoImagen) {
+  for(let i = 0; i < archivosImagenes.length; i++){
     try {
-      const rutaRef = storage.ref(`productos/${Date.now()}_${archivoImagen.name}`);
-      const snapshot = await rutaRef.put(archivoImagen);
-      urlFoto = await snapshot.ref.getDownloadURL();
+      const rutaRef = storage.ref(`productos/${Date.now()}_${archivosImagenes[i].name}`);
+      const snapshot = await rutaRef.put(archivosImagenes[i]);
+      const url = await snapshot.ref.getDownloadURL();
+      fotos.push(url);
     } catch (error) {
       console.error(error);
-      alert('⚠️ No se pudo subir la imagen. Se publicará sin foto.');
     }
   }
 
@@ -793,7 +807,7 @@ async function publicar() {
       vendedor,
       precio,
       descripcion,
-      urlFoto,
+      fotos,
       stock: existencias,
       vendidos: 0,
       fecha: firebase.firestore.FieldValue.serverTimestamp()
@@ -805,7 +819,7 @@ async function publicar() {
     document.getElementById('precioProducto').value = '';
     document.getElementById('descripcionProducto').value = '';
     document.getElementById('existenciasProducto').value = '';
-    quitarFoto();
+    quitarFotos();
     mostrarSeccion('seccionTodos');
     cargarProductos();
   } catch (error) {
@@ -842,10 +856,13 @@ async function cargarProductos() {
         botonHTML = `<button class="btn" disabled>🛒 Sin existencias</button>`;
       }
 
+      const arrayFotos = p.fotos || (p.urlFoto ? [p.urlFoto] : []);
+      const primeraFoto = arrayFotos[0];
+      
       grid.innerHTML += `
       <div class="tarjeta producto-firebase">
-        <div class="imagen" style="${p.urlFoto ? `background-image:url('${p.urlFoto}')` : ''}">
-          ${!p.urlFoto ? '📦' : ''}
+        <div class="imagen" style="${primeraFoto ? `background-image:url('${primeraFoto}')` : ''}">
+          ${!primeraFoto ? '📦' : ''}
         </div>
         <div class="info">
           <h3>${p.nombre}</h3>
@@ -917,4 +934,5 @@ document.addEventListener('DOMContentLoaded', cargarProductos);
 </script>
 </body>
 </html>
+
 
