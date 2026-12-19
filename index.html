@@ -795,8 +795,10 @@ async function procesarPago() {
     mensaje += 'Ya realicé la transferencia, te envío el comprobante. ¡Gracias!';
     alert('✅ Gracias por tu compra! Realiza la transferencia y envía el comprobante por WhatsApp.');
     window.open(`https://wa.me/525577488603?text=${encodeURIComponent(mensaje)}`, '_blank');
-  } else {
-    alert('✅ Te contactaremos pronto para completar el pago. ¡Gracias por tu compra!');
+   } else {
+    window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
+  }
+
   }
 
   carrito = [];
