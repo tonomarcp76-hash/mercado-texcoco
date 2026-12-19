@@ -143,7 +143,11 @@ font-size: 3.5rem;
 color: white;
 background-size: cover;
 background-position: center;
+cursor: zoom-in;
+transition: transform 0.2s ease;
 }
+
+.tarjeta .imagen:hover { transform: scale(1.02); }
 
 .tarjeta .info { padding: 1.3rem; }
 .tarjeta h3 { color: #2c3e50; margin-bottom: 0.6rem; font-size: 1.2rem; }
@@ -348,9 +352,52 @@ border-radius: 8px;
 border-left: 4px solid #d35400;
 margin: 1rem 0;
 }
+
+/* === VISOR DE IMÁGENES AMPLIADAS === */
+#visor-imagen {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0,0,0,0.85);
+z-index: 9999;
+justify-content: center;
+align-items: center;
+cursor: pointer;
+}
+
+#visor-imagen .cerrar-visor {
+position: absolute;
+top: 20px;
+right: 30px;
+color: white;
+font-size: 40px;
+font-weight: bold;
+cursor: pointer;
+transition: color 0.2s;
+}
+
+#visor-imagen .cerrar-visor:hover { color: #00ffcc; }
+
+#imagen-ampliada {
+max-width: 90%;
+max-height: 85vh;
+border-radius: 4px;
+box-shadow: 0 0 30px rgba(0,0,0,0.5);
+object-fit: contain;
+}
 </style>
 </head>
 <body>
+
+<!-- === VISOR DE IMÁGENES AMPLIADAS === -->
+<div id="visor-imagen">
+    <span class="cerrar-visor">&times;</span>
+    <img id="imagen-ampliada" src="" alt="Imagen ampliada">
+</div>
+
 <header>
 <h1>🏪 Mercado Texcoco</h1>
 <p>Compra y vende de todo en Texcoco y alrededores</p>
@@ -503,6 +550,270 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const CLAVE_ADMIN = "admin123";
 
+// === VISOR DE IMÁGENES AMPLIADAS ===
+document.addEventListener('DOMContentLoaded', function() {
+    const visor = document.getElementById('
+;
+background: #d35400;
+color: white;
+padding: 0.6rem 1rem;
+border-radius: 6px;
+text-decoration: none;
+font-weight: 600;
+transition: background 0.3s ease;
+border: none;
+cursor: pointer;
+font-size: 0.9rem;
+width: 100%;
+}
+
+.btn:disabled {
+background: #ccc;
+cursor: not-allowed;
+opacity: 0.6;
+}
+
+.btn:hover:not(:disabled) { background: #b03a00; }
+.btn-verde { background: #27ae60; }
+.btn-verde:hover { background: #1e8449; }
+.btn-rojo { background: #e74c3c; padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
+.btn-rojo:hover { background: #c0392b; }
+
+footer {
+background: #d35400;
+color: white;
+text-align: center;
+padding: 2rem;
+margin-top: 4rem;
+}
+
+footer p { margin-bottom: 0.5rem; opacity: 0.9; }
+
+textarea, input {
+width: 100%;
+padding: 1rem;
+border: 1px solid #ddd;
+border-radius: 10px;
+margin: 0.6rem 0;
+font-size: 1rem;
+}
+
+label {
+display: block;
+margin-top: 1.1rem;
+font-weight: 600;
+color: #d35400;
+}
+
+.modal-fondo {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0,0,0,0.5);
+z-index: 200;
+align-items: center;
+justify-content: center;
+}
+
+.modal-contenido {
+background: white;
+padding: 2rem;
+border-radius: 14px;
+max-width: 500px;
+width: 90%;
+max-height: 85vh;
+overflow-y: auto;
+position: relative;
+}
+
+.modal-cerrar {
+position: absolute;
+top: 1rem;
+right: 1.5rem;
+font-size: 1.5rem;
+cursor: pointer;
+color: #999;
+}
+
+.modal-cerrar:hover { color: #333; }
+
+.item-carrito {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 0.8rem 0;
+border-bottom: 1px solid #eee;
+}
+
+.carrito-total {
+text-align: right;
+font-size: 1.2rem;
+font-weight: bold;
+color: #27ae60;
+margin-top: 1rem;
+}
+
+.item-admin {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 14px;
+border-bottom: 1px solid #eee;
+gap: 12px;
+}
+
+.item-admin:hover { background: #f9f9f9; }
+
+.btn-borrar {
+background: #e74c3c;
+color: white;
+border: none;
+padding: 7px 14px;
+border-radius: 6px;
+cursor: pointer;
+font-size: 0.9rem;
+white-space: nowrap;
+}
+
+.btn-borrar:hover { background: #c0392b; }
+
+.vista-previa {
+margin: 15px 0;
+padding: 15px;
+border: 2px dashed #d35400;
+border-radius: 10px;
+text-align: center;
+}
+
+.vista-previa img {
+max-width: 100%;
+max-height: 250px;
+border-radius: 8px;
+}
+
+.metodo-pago {
+display: flex;
+flex-direction: column;
+gap: 0.8rem;
+margin: 1rem 0;
+}
+
+.metodo-pago label {
+cursor: pointer;
+padding: 0.7rem;
+border: 1px solid #ddd;
+border-radius: 8px;
+margin: 0;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+
+.metodo-pago label:hover { border-color: #d35400; }
+
+.datos-banco {
+background: #fff8f0;
+padding: 1rem;
+border-radius: 8px;
+border-left: 4px solid #d35400;
+margin: 1rem 0;
+}
+
+/* === VISOR DE IMÁGENES AMPLIADAS === */
+#visor-imagen {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0,0,0,0.85);
+z-index: 9999;
+justify-content: center;
+align-items: center;
+cursor: pointer;
+}
+
+#visor-imagen .cerrar-visor {
+position: absolute;
+top: 20px;
+right: 30px;
+color: white;
+font-size: 40px;
+font-weight: bold;
+cursor: pointer;
+transition: color 0.2s;
+}
+
+#visor-imagen .cerrar-visor:hover { color: #00ffcc; }
+
+#imagen-ampliada {
+max-width: 90%;
+max-height: 85vh;
+border-radius: 4px;
+box-shadow: 0 0 30px rgba(0,0,0,0.5);
+object-fit: contain;
+}
+</style>
+</head>
+<body>
+
+<!-- === VISOR DE IMÁGENES AMPLIADAS === -->
+<div id="visor-imagen">
+    <span class="cerrar-visor">&times;</span>
+    <img id="imagen-ampliada" src="" alt="Imagen ampliada">
+</div>
+
+<script>
+// === VISOR DE IMÁGENES AMPLIADAS ===
+document.addEventListener('DOMContentLoaded', function() {
+    const visor = document.getElementById('visor-imagen');
+    const imagenAmpliada = document.getElementById('imagen-ampliada');
+    const cerrarVisor = visor.querySelector('.cerrar-visor');
+
+    // Delegar clic al contenedor de productos
+    document.getElementById('gridProductos').addEventListener('click', function(e) {
+        const tarjeta = e.target.closest('.tarjeta');
+        if (tarjeta) {
+            const fondo = tarjeta.querySelector('.imagen');
+            const estilo = window.getComputedStyle(fondo);
+            const bgImage = estilo.backgroundImage;
+            
+            if (bgImage && bgImage !== 'none') {
+                const url = bgImage.replace(/url\(["']?/, '').replace(/["']?\)$/, '');
+                imagenAmpliada.src = url;
+                visor.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+    });
+
+    // Cerrar al hacer clic fuera de la imagen o en la X
+    visor.addEventListener('click', function(e) {
+        if (e.target === visor || e.target === cerrarVisor) {
+            visor.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+});
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA8jXAYAPMtzeuzkmLaBekedUJY3ZPOjs",
+  authDomain: "mercado-texcoco.firebaseapp.com",
+  projectId: "mercado-texcoco",
+  storageBucket: "mercado-texcoco.firebasestorage.app",
+  messagingSenderId: "57683168586",
+  appId: "1:57683168586:web:72c01e8284350674a3c5b3"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+const CLAVE_ADMIN = "admin123";
+
 // === NAVEGACIÓN ===
 function mostrarSeccion(idSeccion) {
   document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
@@ -541,8 +852,7 @@ document.getElementById('fotoProducto').addEventListener('change', function(e) {
   }
   if (archivo.size > 5 * 1024 * 1024) {
     mensajeFoto.textContent = '⚠️ La imagen es muy pesada. Usa una de menos de 5MB';
-    mensajeFoto.style
-.display = 'block';
+    mensajeFoto.style.display = 'block';
     return;
   }
 
@@ -822,13 +1132,12 @@ async function cargarProductos() {
       let botonHTML = '';
 
       if (p.stock > 0) {
-  stockHTML = `<p class="disponibles">📦 Disponibles: ${p.stock}</p>`;
-  botonHTML = `<button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>`;
-} else {
-  stockHTML = `<p class="agotado">❌ AGOTADO</p>`;
-  botonHTML = `<button class="btn" disabled>🛒 Sin existencias</button>`;
-}
-
+        stockHTML = `<p class="disponibles">📦 Disponibles: ${p.stock}</p>`;
+        botonHTML = `<button class="btn" onclick="agregarAlCarrito('${id}','${p.nombre.replace(/'/g, "\\'")}',${p.precio})">🛒 Agregar al carrito</button>`;
+      } else {
+        stockHTML = `<p class="agotado">❌ AGOTADO</p>`;
+        botonHTML = `<button class="btn" disabled>🛒 Sin existencias</button>`;
+      }
 
       grid.innerHTML += `
       <div class="tarjeta producto-firebase">
