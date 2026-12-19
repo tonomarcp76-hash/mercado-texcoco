@@ -395,6 +395,7 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 <span class="carrito-contador" id="contadorCarrito">0</span>
 </div>
 </header>
+
 <nav>
 <ul>
 <li><a onclick="mostrarSeccion('seccionTodos')">📦 Productos</a></li>
@@ -403,9 +404,11 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 <li><a onclick="abrirContacto()">📇 Contacto</a></li>
 </ul>
 </nav>
+
 <div class="buscador">
 <input type="text" id="buscar" placeholder="🔍 Buscar producto, vendedor, precio...">
 </div>
+
 <div class="contenedor">
     <div class="seccion activa" id="seccionTodos">
 <h2>📦 Todos los Productos Publicados</h2>
@@ -413,6 +416,7 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 <p style="grid-column: 1 / -1; text-align:center; padding:2rem; color:#666;">Cargando productos...</p>
 </div>
 </div>
+
     <div class="seccion" id="seccionPublicar">
 <h2>📢 Publica lo que vendes</h2>
 <div style="max-width:520px; margin:0 auto; background:white; padding:2.2rem; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,0.08);">
@@ -437,6 +441,7 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 <button class="btn btn-verde" style="width:100%; font-size:1.05rem; margin-top:1rem;" onclick="publicar()">📢 Publicar Producto</button>
 </div>
 </div>
+
     <div class="seccion" id="seccionAdmin">
 <h2>🔐 Panel de Administrador</h2>
 <div style="max-width:550px; margin:0 auto 2rem; background:white; padding:2.2rem; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,0.08);">
@@ -454,10 +459,12 @@ box-shadow: 0 0 30px rgba(0,0,0,0.5);
 </div>
 </div>
 </div>
+
 <footer>
 <p>🏪 Mercado Texcoco — Compra y vende de todo</p>
 <p>© 2026 | Ing. Marco Morales</p>
 </footer>
+
 <div id="modalCarrito" class="modal-fondo" onclick="cerrarModal(event, 'modalCarrito')">
 <div class="modal-contenido" onclick="event.stopPropagation()">
 <span class="modal-cerrar" onclick="cerrarCarrito()">&times;</span>
@@ -504,6 +511,7 @@ Total: $0.00 MXN
 </div>
 </div>
 </div>
+
 <div id="modalContacto" class="modal-fondo" onclick="cerrarModal(event, 'modalContacto')">
 <div class="modal-contenido" onclick="event.stopPropagation()">
 <span class="modal-cerrar" onclick="cerrarContacto()">&times;</span>
@@ -546,6 +554,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const fondo = tarjeta.querySelector('.imagen');
             const estilo = window.getComputedStyle(fondo);
             const bgImage = estilo.backgroundImage;
+           
             if (bgImage && bgImage !== 'none') {
                 const url = bgImage.replace(/url\(["']?/, '').replace(/["']?\)$/, '');
                 imagenAmpliada.src = url;
@@ -568,7 +577,6 @@ function mostrarSeccion(idSeccion) {
   document.getElementById(idSeccion).classList.add('activa');
 }
 
-function abrirContacto()
 function abrirContacto() {
   document.getElementById('modalContacto').style.display = 'flex';
 }
